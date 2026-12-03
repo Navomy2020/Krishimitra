@@ -1,0 +1,23 @@
+{
+  "input_name": "image",
+  "output_name": "logits",
+  "layout": "NCHW",
+  "channel_order": "RGB",
+  "dtype": "float32",
+  "resize_shorter_side_to": 384,
+  "center_crop": 384,
+  "interpolation": "bilinear (antialias)",
+  "scale": "divide uint8 pixels by 255",
+  "mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "tta_baked_in": "horizontal flip average",
+  "postprocess": "softmax(logits / temperature)"
+}
