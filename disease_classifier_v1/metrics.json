@@ -1,0 +1,49 @@
+{
+  "model_name": "tf_efficientnetv2_s.in21k_ft_in1k",
+  "img_size": 384,
+  "smoke_test": false,
+  "best_epoch": {
+    "stage": "B",
+    "epoch": 18
+  },
+  "test": {
+    "loss": 0.10587531328201294,
+    "top1": 0.9735799431800842,
+    "top3": 0.9940555095672607,
+    "macro_f1": 0.9690168291767078,
+    "ece": 0.00515458466118519
+  },
+  "val_calibrated": {
+    "loss": 0.09959536790847778,
+    "top1": 0.9735449552536011,
+    "top3": 0.9960317611694336,
+    "macro_f1": 0.9734932881773355
+  },
+  "test_per_class_recall": {
+    "bacterial_leaf_blight": 0.9857142857142858,
+    "bacterial_leaf_streak": 0.9811320754716981,
+    "bacterial_panicle_blight": 0.96,
+    "blast": 0.9760956175298805,
+    "brown_spot": 0.9857142857142858,
+    "dead_heart": 1.0,
+    "downy_mildew": 0.8977272727272727,
+    "hispa": 0.9868995633187773,
+    "normal": 0.9694656488549618,
+    "tungro": 0.949685534591195
+  },
+  "n_images": {
+    "train": 7035,
+    "val": 1512,
+    "test": 1514
+  },
+  "onnx_max_abs_diff": 1.817941665649414e-06,
+  "temperature": 0.5893309712409973,
+  "torch": "2.14.1+cu130",
+  "timm": "1.0.31",
+  "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "baseline_old_model": {
+    "val_top1": 0.7953,
+    "val_top3": 0.9519,
+    "val_macro_f1": 0.7824
+  }
+}
