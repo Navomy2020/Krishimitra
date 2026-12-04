@@ -210,7 +210,7 @@ Source: `training/disease_classifier_v1/confusion_matrix.png`. **Read from the i
 
 Marked for Day 4 / B3 question prioritisation. Note: POP 2016 has no symptom text for `tungro` or `downy_mildew` (see GAPS.md), so questions for the top two pairs will need other sources or expert input.
 
-## 9. How Member B handled the open format points (PROPOSALS, to confirm at the contracts meeting)
+## 9. How Member B handled the open format points (PROPOSALS, see OPEN_QUESTIONS.md)
 
 | # | Open point | What the Day-0 samples do | To confirm with |
 |---|---|---|---|

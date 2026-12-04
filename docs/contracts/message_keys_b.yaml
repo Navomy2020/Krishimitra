@@ -152,3 +152,21 @@ plan.prev.blast.seed_treatment:
   params: {}
   voice_ok: true
   notes: "Preventive measure pv_blast_02; KAU-POP p.14; the dose is not stated here"
+
+# ==============================================================================
+# SPRAY STEP WITHOUT WATER VOLUME (Owner: B) - PROPOSAL for Member D
+# D's plan.step.spray needs water_l, but KAU-POP gives no verified water volume
+# for these sprays (GAPS.md). This variant has no water parameter.
+# ==============================================================================
+plan.step.spray_no_water:
+  owner: B
+  en: "Day {day}: spray {product} - {qty} {unit} for your whole field. Mix as the product label says."
+  ml: ""
+  ml_status: empty
+  params:
+    day: int
+    product: product_name
+    qty: decimal(0)
+    unit: unit_key
+  voice_ok: true
+  notes: "PROPOSED variant of plan.step.spray without water_l; never translate product_name; KAU-POP gives no verified water volume"
