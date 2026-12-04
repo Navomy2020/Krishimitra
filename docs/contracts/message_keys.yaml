@@ -1233,3 +1233,58 @@ disclaimer.escalation_note:
   params: {}
   voice_ok: true
   notes: "Guidance on Screen 13"
+
+err.phone_exists:
+  owner: D
+  en: "This mobile number is already registered."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "API 409 PHONE_EXISTS"
+
+err.bad_request:
+  owner: D
+  en: "Something went wrong with the request. Please try again."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "API 400"
+
+err.not_found:
+  owner: D
+  en: "We could not find that record."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "API 404; API also sends params.resource, which is ignored"
+
+err.case_wrong_state:
+  owner: D
+  en: "This step is not available right now. Please go back."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "API 409 CASE_WRONG_STATE; params.state is ignored"
+
+err.image_too_large:
+  owner: D
+  en: "The photo is too big. Please use a photo smaller than {max_mb} MB."
+  ml: ""
+  ml_status: empty
+  params:
+    max_mb: int
+  voice_ok: true
+  notes: "API 413"
+
+err.validation:
+  owner: D
+  en: "Please check the details you entered."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "API 422; params.field is ignored"

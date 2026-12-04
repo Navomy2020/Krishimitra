@@ -75,7 +75,7 @@ def main() -> int:
     for fn, ks in refs.items():
         for rk in sorted(ks):
             if rk not in data:
-                own = 'B' if rk.split('.', 1)[0] in {'q', 'opt', 'dx', 'plan'} else 'D'
+                own = 'B' if rk.split('.', 1)[0] in {'q', 'opt', 'dx', 'plan', 'disease', 'prev'} else 'D'
                 missing[own].append(f'{rk} ({fn})')
     print(f'Total keys: {len(data)}')
     print(f'ml_status -> empty: {counts["empty"]}, draft: {counts["draft"]}, native_reviewed: {counts["native_reviewed"]}')

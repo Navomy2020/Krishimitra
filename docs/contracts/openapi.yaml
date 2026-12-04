@@ -1,0 +1,734 @@
+openapi: 3.1.0
+info:
+  title: Krishimitra Crop Health Gateway
+  version: 0.1.0-draft
+  summary: FastAPI gateway contract for the rice-disease flow (Day 0 draft).
+  description: |
+    Contract between the mobile app (member D), the gateway/integrator (member A),
+    the CNN + Bayesian engine (member C) and the knowledge/plan data (member B).
+
+    **Rules**
+    - Any text the farmer sees is returned as `{key, params}`, never as a sentence.
+      The app renders keys into Malayalam/English.
+    - Photos: JPEG or PNG, max 5 MB each, max 3 per request.
+    - Every example in this file is also the mock data (run with Prism).
+    - Draft: items marked OPEN / ASSUMPTION are listed in DECISIONS.md.
+  license:
+    name: Proprietary (project internal)
+    identifier: LicenseRef-Internal
+servers:
+  - url: http://localhost:8000
+    description: Local gateway (or Prism mock on :4010)
+security: []   # OPEN: auth not decided yet (see DECISIONS.md); explicitly none for now.
+tags:
+  - name: Registration
+    description: Farmer and field registration.
+  - name: Health
+    description: Diagnosis, Q&A, plan, follow-up and escalation.
+paths:
+  /farmers:
+    post:
+      tags: [Registration]
+      operationId: createFarmer
+      summary: Register a farmer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FarmerCreate' }
+            examples:
+              default:
+                value: { phone: '+919876543210', district: Thiruvananthapuram, language: ml }
+      responses:
+        '201':
+          description: Farmer created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Farmer' }
+              examples:
+                default:
+                  value:
+                    id: 3f0c1d2e-8a4b-4c55-9d1e-0a1b2c3d4e5f
+                    phone: '+919876543210'
+                    district: Thiruvananthapuram
+                    language: ml
+                    created_at: '2026-12-04T10:30:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Phone number already registered.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                duplicate:
+                  value: { error_code: PHONE_EXISTS, message: { key: err.phone_exists, params: {} } }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /fields:
+    post:
+      tags: [Registration]
+      operationId: createField
+      summary: Register a field
+      description: |
+        OPEN (not in the daily plan): needed because the engine's context prior uses
+        sowing date and season. Confirm in the contracts meeting.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FieldCreate' }
+            examples:
+              default:
+                value:
+                  farmer_id: 3f0c1d2e-8a4b-4c55-9d1e-0a1b2c3d4e5f
+                  lat: 8.5241
+                  lon: 76.9366
+                  area_ha: 0.4
+                  variety: Uma
+                  sowing_date: '2026-09-20'
+                  season: mundakan
+      responses:
+        '201':
+          description: Field created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Field' }
+              examples:
+                default:
+                  value:
+                    id: 7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b
+                    farmer_id: 3f0c1d2e-8a4b-4c55-9d1e-0a1b2c3d4e5f
+                    lat: 8.5241
+                    lon: 76.9366
+                    area_ha: 0.4
+                    variety: Uma
+                    sowing_date: '2026-09-20'
+                    season: mundakan
+                    created_at: '2026-12-04T10:31:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /health/diagnose:
+    post:
+      tags: [Health]
+      operationId: diagnose
+      summary: Start a case from 1-3 photos
+      description: |
+        Runs the input gate, the CNN (top-3, temperature-scaled) and the Bayesian engine,
+        and returns the next step. Limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
+        409 if the field already has an open case (ASSUMPTION: one open case per field).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/DiagnoseRequest' }
+            encoding:
+              photos:
+                contentType: image/jpeg, image/png
+            examples:
+              default:
+                summary: Fields of the multipart form
+                value:
+                  field_id: 7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b
+                  photos: ['(binary JPEG, <= 5 MB)']
+      responses:
+        '200':
+          description: Case created; see `next` for what the app does now.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DiagnoseResponse' }
+              examples:
+                question:
+                  summary: Engine needs a clarifying question
+                  value:
+                    case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
+                    state: ASKING
+                    top3:
+                      - { disease_id: blast, prob: 0.62 }
+                      - { disease_id: brown_spot, prob: 0.25 }
+                      - { disease_id: bacterial_leaf_blight, prob: 0.08 }
+                    next:
+                      type: question
+                      question_id: q_lesion_shape
+                      question_number: 1
+                      text: { key: q.lesion_shape, params: {} }
+                      options:
+                        - { option_id: diamond, label: { key: opt.lesion_diamond, params: {} }, image_hint_url: 'https://cdn.example.org/hints/lesion_diamond.jpg' }
+                        - { option_id: oval, label: { key: opt.lesion_oval, params: {} }, image_hint_url: 'https://cdn.example.org/hints/lesion_oval.jpg' }
+                        - { option_id: streak, label: { key: opt.lesion_streak, params: {} }, image_hint_url: null }
+                retake:
+                  summary: Photo failed the gate
+                  value:
+                    case_id: c0a8b7d6-5e4f-4321-9abc-def012345679
+                    state: RETAKE
+                    top3: []
+                    next:
+                      type: retake
+                      reason: { key: retake.blurry, params: {} }
+                      requested_part: leaf
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /health/answer:
+    post:
+      tags: [Health]
+      operationId: answerQuestion
+      summary: Answer the current clarifying question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnswerRequest' }
+            examples:
+              default:
+                value:
+                  case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
+                  question_id: q_lesion_shape
+                  option_id: diamond
+      responses:
+        '200':
+          description: Next step after the answer.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NextStep' }
+              examples:
+                diagnosis:
+                  summary: Engine is confident
+                  value:
+                    type: diagnosis
+                    disease_id: blast
+                    posterior: 0.93
+                    confirmed: true
+                    name: { key: disease.blast, params: {} }
+                question:
+                  summary: Another question
+                  value:
+                    type: question
+                    question_id: q_lesion_color
+                    question_number: 2
+                    text: { key: q.lesion_color, params: {} }
+                    options:
+                      - { option_id: grey_center, label: { key: opt.grey_center, params: {} }, image_hint_url: null }
+                      - { option_id: brown_all, label: { key: opt.brown_all, params: {} }, image_hint_url: null }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /health/symptoms:
+    post:
+      tags: [Health]
+      operationId: diagnoseFromSymptoms
+      summary: No-photo path - diagnose from symptom picks
+      description: |
+        OPEN QUESTION: in scope or not (see DECISIONS.md). Request shape is a proposal.
+        Starts a case with no CNN prediction; `top3` is empty and the engine starts from
+        the context prior.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SymptomsRequest' }
+            examples:
+              default:
+                value:
+                  field_id: 7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b
+                  picks:
+                    - { question_id: q_lesion_shape, option_id: diamond }
+      responses:
+        '200':
+          description: Next step.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SymptomsResponse' }
+              examples:
+                default:
+                  value:
+                    case_id: c0a8b7d6-5e4f-4321-9abc-def012345680
+                    state: ASKING
+                    next:
+                      type: question
+                      question_id: q_lesion_color
+                      question_number: 1
+                      text: { key: q.lesion_color, params: {} }
+                      options:
+                        - { option_id: grey_center, label: { key: opt.grey_center, params: {} }, image_hint_url: null }
+                        - { option_id: brown_all, label: { key: opt.brown_all, params: {} }, image_hint_url: null }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /health/plan/{case_id}:
+    get:
+      tags: [Health]
+      operationId: getPlan
+      summary: Get the treatment plan for a confirmed case
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: The plan.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+              examples:
+                blast:
+                  value:
+                    plan_id: 5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a
+                    case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
+                    plan_schema_version: '0.0-placeholder'
+                    disease_id: blast
+                    summary: { key: plan.blast.summary, params: {} }
+                    treatments:
+                      - type: chemical
+                        product: Tricyclazole 75 WP
+                        organic: false
+                        dose: { amount: 0.6, unit: g, per: litre, total_for_field: { amount: 240, unit: g } }
+                        repeat_days: 10
+                        phi_days: 21
+                        pop_ref: KAU POP (Crops) - Rice - Blast
+                    preventive:
+                      - { key: prev.balanced_nitrogen, params: {} }
+                    next_check_date: '2026-12-11'
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /health/followup:
+    post:
+      tags: [Health]
+      operationId: submitFollowup
+      summary: Submit a Day-7 (or Day-14) follow-up
+      description: |
+        OPEN: Day 7 only, or Day 7 + 14. `day` allows both so the contract does not change.
+        `answers` is a JSON object encoded as a string part. Photo limits as for diagnose.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/FollowupRequest' }
+            encoding:
+              answers: { contentType: application/json }
+              photo: { contentType: 'image/jpeg, image/png' }
+            examples:
+              default:
+                value:
+                  case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
+                  day: 7
+                  answers: { new_lesions: false, spread: stable, applied_treatment: true }
+                  photo: '(binary JPEG of a new leaf, <= 5 MB)'
+      responses:
+        '200':
+          description: Follow-up evaluated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FollowupResponse' }
+              examples:
+                improving:
+                  value:
+                    status: improving
+                    next_action: { key: followup.continue_plan, params: { next_check_date: '2026-12-18' } }
+                worsening:
+                  value:
+                    status: worsening
+                    next_action: { key: followup.escalate_to_kvk, params: {} }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /health/escalate:
+    post:
+      tags: [Health]
+      operationId: escalate
+      summary: Escalate a case to KVK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EscalateRequest' }
+            examples:
+              default:
+                value: { case_id: c0a8b7d6-5e4f-4321-9abc-def012345678 }
+      responses:
+        '200':
+          description: Escalation opened.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EscalateResponse' }
+              examples:
+                default:
+                  value:
+                    escalation_id: 9e8d7c6b-5a49-4382-b1a0-f9e8d7c6b5a4
+                    kvk_contact:
+                      name: KVK Thiruvananthapuram
+                      phone: '+910471-0000000'
+                      district: Thiruvananthapuram
+                    kcc_number: 1800-180-1551
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /health/cases/{case_id}:
+    get:
+      tags: [Health]
+      operationId: getCase
+      summary: Current case state (lets the app resume)
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Case snapshot. `next` is the pending step, or null if none.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CaseView' }
+              examples:
+                asking:
+                  value:
+                    case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
+                    field_id: 7b1e2f90-1c3d-4e5f-8a9b-0c1d2e3f4a5b
+                    state: ASKING
+                    top3:
+                      - { disease_id: blast, prob: 0.62 }
+                      - { disease_id: brown_spot, prob: 0.25 }
+                      - { disease_id: bacterial_leaf_blight, prob: 0.08 }
+                    questions_asked: 1
+                    diagnosis: null
+                    severity_pct: null
+                    next:
+                      type: question
+                      question_id: q_lesion_color
+                      question_number: 2
+                      text: { key: q.lesion_color, params: {} }
+                      options:
+                        - { option_id: grey_center, label: { key: opt.grey_center, params: {} }, image_hint_url: null }
+                        - { option_id: brown_all, label: { key: opt.brown_all, params: {} }, image_hint_url: null }
+                    created_at: '2026-12-04T10:32:00Z'
+                    updated_at: '2026-12-04T10:33:10Z'
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  parameters:
+    CaseId:
+      name: case_id
+      in: path
+      required: true
+      description: Case UUID.
+      schema: { type: string, format: uuid }
+      example: c0a8b7d6-5e4f-4321-9abc-def012345678
+  responses:
+    BadRequest:
+      description: Malformed request (400).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            bad_request:
+              value: { error_code: BAD_REQUEST, message: { key: err.bad_request, params: {} } }
+    NotFound:
+      description: Referenced resource does not exist (404).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            not_found:
+              value: { error_code: NOT_FOUND, message: { key: err.not_found, params: { resource: case } } }
+    Conflict:
+      description: Case is not in the right state for this call, or an open case already exists (409).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            wrong_state:
+              value: { error_code: CASE_WRONG_STATE, message: { key: err.case_wrong_state, params: { state: PLAN_ISSUED } } }
+    TooLarge:
+      description: Photo larger than 5 MB, or more than 3 photos (413).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            too_large:
+              value: { error_code: IMAGE_TOO_LARGE, message: { key: err.image_too_large, params: { max_mb: 5 } } }
+    Unprocessable:
+      description: Valid JSON/form but fails validation, e.g. wrong image type, bad enum, lat out of range (422).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            invalid:
+              value: { error_code: VALIDATION_ERROR, message: { key: err.validation, params: { field: area_ha } } }
+  schemas:
+    MessageRef:
+      type: object
+      description: A translatable message. The app maps `key` to Malayalam/English text and fills `params`.
+      required: [key]
+      properties:
+        key: { type: string, examples: [q.lesion_shape] }
+        params:
+          type: object
+          additionalProperties: true
+          default: {}
+    Error:
+      type: object
+      required: [error_code, message]
+      properties:
+        error_code: { type: string, description: Stable machine-readable code., examples: [CASE_WRONG_STATE] }
+        message: { $ref: '#/components/schemas/MessageRef' }
+    CaseState:
+      type: string
+      enum: [NEW, RETAKE, GATED, PREDICTED, ASKING, CONFIRMED, PLAN_ISSUED, FOLLOW_UP, CLOSED, ESCALATED, SUPERSEDED]
+    Language:
+      type: string
+      enum: [ml, en]
+    Season:
+      type: string
+      enum: [virippu, mundakan, puncha]
+    PlantPart:
+      type: string
+      enum: [leaf, stem, panicle, hill]
+    FarmerCreate:
+      type: object
+      required: [phone, district]
+      properties:
+        phone: { type: string, pattern: '^\+[1-9][0-9]{7,14}$', description: E.164 (ASSUMPTION). }
+        district: { type: string, minLength: 1 }
+        language: { $ref: '#/components/schemas/Language', default: ml }
+    Farmer:
+      allOf:
+        - $ref: '#/components/schemas/FarmerCreate'
+        - type: object
+          required: [id, language, created_at]
+          properties:
+            id: { type: string, format: uuid }
+            created_at: { type: string, format: date-time }
+    FieldCreate:
+      type: object
+      required: [farmer_id, lat, lon, area_ha]
+      properties:
+        farmer_id: { type: string, format: uuid }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lon: { type: number, minimum: -180, maximum: 180 }
+        area_ha: { type: number, exclusiveMinimum: 0 }
+        variety: { type: [string, 'null'] }
+        sowing_date: { type: [string, 'null'], format: date }
+        season: { oneOf: [{ $ref: '#/components/schemas/Season' }, { type: 'null' }] }
+    Field:
+      allOf:
+        - $ref: '#/components/schemas/FieldCreate'
+        - type: object
+          required: [id, created_at]
+          properties:
+            id: { type: string, format: uuid }
+            created_at: { type: string, format: date-time }
+    TopPrediction:
+      type: object
+      required: [disease_id, prob]
+      properties:
+        disease_id: { type: string, description: 'diseases.id; equals an entry of class_names.json.' }
+        prob: { type: number, minimum: 0, maximum: 1, description: Temperature-scaled probability. }
+    QuestionOption:
+      type: object
+      required: [option_id, label]
+      properties:
+        option_id: { type: string }
+        label: { $ref: '#/components/schemas/MessageRef' }
+        image_hint_url: { type: [string, 'null'], format: uri }
+    Question:
+      type: object
+      required: [type, question_id, text, options, question_number]
+      properties:
+        type: { type: string, const: question }
+        question_id: { type: string }
+        text: { $ref: '#/components/schemas/MessageRef' }
+        options:
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/QuestionOption' }
+        question_number: { type: integer, minimum: 1, maximum: 3 }
+    Diagnosis:
+      type: object
+      required: [type, disease_id, posterior, confirmed, name]
+      properties:
+        type: { type: string, const: diagnosis }
+        disease_id: { type: string }
+        posterior: { type: number, minimum: 0, maximum: 1, description: Posterior probability of `disease_id`. }
+        confirmed: { type: boolean, description: true = engine reached its confidence threshold; false = best guess only. }
+        name: { $ref: '#/components/schemas/MessageRef' }
+    Retake:
+      type: object
+      required: [type, reason]
+      properties:
+        type: { type: string, const: retake }
+        reason: { $ref: '#/components/schemas/MessageRef' }
+        requested_part:
+          oneOf: [{ $ref: '#/components/schemas/PlantPart' }, { type: 'null' }]
+          description: Part the app should ask the farmer to photograph (e.g. stem).
+    EscalationStep:
+      type: object
+      required: [type, reason]
+      properties:
+        type: { type: string, const: escalation }
+        reason: { $ref: '#/components/schemas/MessageRef' }
+        kcc_number: { type: string, examples: [1800-180-1551] }
+    NextStep:
+      description: What the app must do next. Discriminated by `type`.
+      oneOf:
+        - $ref: '#/components/schemas/Question'
+        - $ref: '#/components/schemas/Diagnosis'
+        - $ref: '#/components/schemas/Retake'
+        - $ref: '#/components/schemas/EscalationStep'
+      discriminator:
+        propertyName: type
+        mapping:
+          question: '#/components/schemas/Question'
+          diagnosis: '#/components/schemas/Diagnosis'
+          retake: '#/components/schemas/Retake'
+          escalation: '#/components/schemas/EscalationStep'
+    DiagnoseRequest:
+      type: object
+      required: [field_id, photos]
+      properties:
+        field_id: { type: string, format: uuid }
+        photos:
+          type: array
+          minItems: 1
+          maxItems: 3
+          description: JPEG or PNG, max 5 MB each.
+          items: { type: string, format: binary }
+    DiagnoseResponse:
+      type: object
+      required: [case_id, state, top3, next]
+      properties:
+        case_id: { type: string, format: uuid }
+        state: { $ref: '#/components/schemas/CaseState' }
+        top3:
+          type: array
+          maxItems: 3
+          items: { $ref: '#/components/schemas/TopPrediction' }
+        next: { $ref: '#/components/schemas/NextStep' }
+    AnswerRequest:
+      type: object
+      required: [case_id, question_id, option_id]
+      properties:
+        case_id: { type: string, format: uuid }
+        question_id: { type: string }
+        option_id: { type: string }
+    SymptomPick:
+      type: object
+      required: [question_id, option_id]
+      properties:
+        question_id: { type: string }
+        option_id: { type: string }
+    SymptomsRequest:
+      type: object
+      required: [field_id, picks]
+      properties:
+        field_id: { type: string, format: uuid }
+        picks:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/SymptomPick' }
+    SymptomsResponse:
+      type: object
+      required: [case_id, state, next]
+      properties:
+        case_id: { type: string, format: uuid }
+        state: { $ref: '#/components/schemas/CaseState' }
+        next: { $ref: '#/components/schemas/NextStep' }
+    PlanDose:
+      type: object
+      required: [amount, unit, per]
+      properties:
+        amount: { type: number, minimum: 0 }
+        unit: { type: string, examples: [g] }
+        per: { type: string, enum: [litre, hectare] }
+        total_for_field:
+          type: object
+          description: Dose scaled to this field's area (computed server-side).
+          properties:
+            amount: { type: number }
+            unit: { type: string }
+    PlanTreatment:
+      type: object
+      required: [type, product, organic]
+      properties:
+        type: { type: string, enum: [chemical, biological, cultural] }
+        product: { type: string }
+        organic: { type: boolean }
+        dose: { $ref: '#/components/schemas/PlanDose' }
+        repeat_days: { type: [integer, 'null'] }
+        phi_days: { type: [integer, 'null'], description: Pre-harvest interval in days. }
+        pop_ref: { type: string }
+    Plan:
+      description: |
+        TODO-B: replace with $ref to plan.schema.json once B's contract is agreed.
+        Placeholder shape only.
+      type: object
+      required: [plan_id, case_id, plan_schema_version, disease_id, summary, treatments, next_check_date]
+      properties:
+        plan_id: { type: string, format: uuid }
+        case_id: { type: string, format: uuid }
+        plan_schema_version: { type: string }
+        disease_id: { type: string }
+        summary: { $ref: '#/components/schemas/MessageRef' }
+        treatments:
+          type: array
+          items: { $ref: '#/components/schemas/PlanTreatment' }
+        preventive:
+          type: array
+          items: { $ref: '#/components/schemas/MessageRef' }
+        next_check_date: { type: string, format: date }
+    FollowupRequest:
+      type: object
+      required: [case_id, day, answers]
+      properties:
+        case_id: { type: string, format: uuid }
+        day: { type: integer, enum: [7, 14] }
+        answers:
+          type: object
+          additionalProperties: true
+          description: JSON object sent as a string part. Keys TBD with B/C.
+        photo: { type: string, format: binary, description: 'New-leaf photo; JPEG or PNG, max 5 MB.' }
+    FollowupStatus:
+      type: string
+      enum: [improving, stable, worsening, not_treated]
+    FollowupResponse:
+      type: object
+      required: [status, next_action]
+      properties:
+        status: { $ref: '#/components/schemas/FollowupStatus' }
+        next_action: { $ref: '#/components/schemas/MessageRef' }
+    EscalateRequest:
+      type: object
+      required: [case_id]
+      properties:
+        case_id: { type: string, format: uuid }
+    KvkContact:
+      type: object
+      required: [name, phone]
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        district: { type: string }
+    EscalateResponse:
+      type: object
+      required: [escalation_id, kvk_contact, kcc_number]
+      properties:
+        escalation_id: { type: string, format: uuid }
+        kvk_contact: { $ref: '#/components/schemas/KvkContact' }
+        kcc_number: { type: string, examples: [1800-180-1551] }
+    CaseView:
+      type: object
+      required: [case_id, field_id, state, top3, questions_asked, next, created_at, updated_at]
+      properties:
+        case_id: { type: string, format: uuid }
+        field_id: { type: string, format: uuid }
+        state: { $ref: '#/components/schemas/CaseState' }
+        top3:
+          type: array
+          items: { $ref: '#/components/schemas/TopPrediction' }
+        questions_asked: { type: integer, minimum: 0, maximum: 3 }
+        diagnosis: { type: [string, 'null'] }
+        severity_pct: { type: [number, 'null'], minimum: 0, maximum: 100 }
+        next:
+          description: Pending step to resume from; null when nothing is pending.
+          oneOf: [{ $ref: '#/components/schemas/NextStep' }, { type: 'null' }]
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
