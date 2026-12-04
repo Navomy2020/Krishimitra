@@ -66,3 +66,4 @@ Next
 
 \- Day 2: renderer tests, check\_keys.py, report to team
 
+- Day 2 complete: renderer tests (6) pass, check_keys.py 0 errors, one real API message shown in client
