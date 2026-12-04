@@ -1,0 +1,4 @@
+id,text_key,image_hint,separates,evidence_ref
+q_lesion_shape,q.lesion_shape,,blast;brown_spot,KAU-POP p.32-33
+q_spot_centre,q.spot_centre,,blast;brown_spot,KAU-POP p.32-33
+q_lesion_location,q.lesion_location,,blast;brown_spot,KAU-POP p.32-33

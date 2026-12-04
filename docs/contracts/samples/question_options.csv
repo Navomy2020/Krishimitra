@@ -1,0 +1,9 @@
+question_id,option_id,label_key,image_hint
+q_lesion_shape,spindle,opt.lesion_shape.spindle,
+q_lesion_shape,oval,opt.lesion_shape.oval,
+q_lesion_shape,streak,opt.lesion_shape.streak,
+q_spot_centre,grey_centre,opt.spot_centre.grey_centre,
+q_spot_centre,dark_uniform,opt.spot_centre.dark_uniform,
+q_lesion_location,leaf,opt.lesion_location.leaf,
+q_lesion_location,node_or_neck,opt.lesion_location.node_or_neck,
+q_lesion_location,grain_husk,opt.lesion_location.grain_husk,

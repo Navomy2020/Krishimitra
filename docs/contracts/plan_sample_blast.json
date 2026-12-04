@@ -1,0 +1,51 @@
+{
+  "plan_schema_version": "1",
+  "case_id": "SAMPLE-NOT-FOR-USE-0001",
+  "disease_id": "blast",
+  "field": {
+    "area_ha": 2,
+    "stage_das": 45,
+    "days_to_harvest": 70
+  },
+  "preference": "chemical",
+  "steps": [
+    {
+      "day_offset": 0,
+      "action": "spray",
+      "treatment_id": "tr_blast_01",
+      "product": "Isoprothiolane 40 EC",
+      "quantity": 1500,
+      "unit": "unit.ml",
+      "water_l": null,
+      "phi_warning": null,
+      "pop_ref": "KAU-POP p.35",
+      "text": {
+        "key": "plan.step.spray_no_water",
+        "params": {
+          "day": 0,
+          "product": "Isoprothiolane 40 EC",
+          "qty": 1500,
+          "unit": "unit.ml"
+        }
+      }
+    },
+    {
+      "day_offset": 7,
+      "action": "check",
+      "text": {
+        "key": "plan.recheck.notice",
+        "params": {
+          "recheck_date": "2026-12-11",
+          "day": 7
+        }
+      }
+    }
+  ],
+  "preventive": [
+    { "key": "plan.prev.blast.solarised_nursery", "params": {} },
+    { "key": "plan.prev.blast.seed_treatment", "params": {} }
+  ],
+  "next_check_date": "2026-12-11",
+  "disclaimer": { "key": "disclaimer.chemical_safety", "params": {} },
+  "kcc_number": "1800-180-1551"
+}
