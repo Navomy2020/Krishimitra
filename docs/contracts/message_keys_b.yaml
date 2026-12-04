@@ -1,0 +1,154 @@
+# Krishimitra — Member B message keys (English text for the Day-0 sample data)
+# Status: DRAFT for the Day-0 Contracts Meeting (Member B). Not expert-reviewed.
+# Format follows Member D's catalogue (docs/contracts/message_keys.yaml):
+#   owner, en, ml, ml_status, params, voice_ok, notes
+# Malayalam (ml) stays empty; Member D's language catalogue merges the translations.
+# Merge note: dx.blast, dx.brown_spot, q.lesion_shape, opt.lesion_shape.oval and
+# opt.lesion_shape.streak already exist as B-owned placeholders in message_keys.yaml.
+# check_keys.py rejects duplicate keys, so the placeholders must be removed when merging.
+# opt.lesion_shape.diamond (placeholder) is replaced here by opt.lesion_shape.spindle.
+
+# ==============================================================================
+# DISEASE NAMES (Owner: B)
+# ==============================================================================
+dx.blast:
+  owner: B
+  en: "Rice Blast"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class blast; source KAU-POP p.32"
+
+dx.brown_spot:
+  owner: B
+  en: "Brown Spot"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class brown_spot; source KAU-POP p.33"
+
+# ==============================================================================
+# SYMPTOM QUESTIONS AND OPTIONS (Owner: B)
+# ==============================================================================
+q.lesion_shape:
+  owner: B
+  en: "What shape are the spots on the leaf?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_lesion_shape; separates blast and brown_spot; KAU-POP p.32-33"
+
+opt.lesion_shape.spindle:
+  owner: B
+  en: "Long spots, pointed at both ends"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option spindle; blast leaf spots are described as spindle shaped, KAU-POP p.32"
+
+opt.lesion_shape.oval:
+  owner: B
+  en: "Small round or oval spots"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option oval; brown spot spots are described as oval or oblong, KAU-POP p.33"
+
+opt.lesion_shape.streak:
+  owner: B
+  en: "Thin, narrow lines along the leaf"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option streak; not described for blast or brown spot, KAU-POP p.33 lists narrow brown spot separately"
+
+q.spot_centre:
+  owner: B
+  en: "Look closely at one spot. What does the middle of it look like?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_spot_centre; weak discriminator, both diseases can show a grey centre; EXPERT REVIEW REQUIRED"
+
+opt.spot_centre.grey_centre:
+  owner: B
+  en: "The middle is grey or whitish, with a brown edge"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option grey_centre; KAU-POP p.32 (blast), p.33 (susceptible varieties of brown spot)"
+
+opt.spot_centre.dark_uniform:
+  owner: B
+  en: "The spot is dark brown all over"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option dark_uniform; KAU-POP p.33"
+
+q.lesion_location:
+  owner: B
+  en: "Where on the plant do you see the damage?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Question q_lesion_location; KAU-POP p.32-33"
+
+opt.lesion_location.leaf:
+  owner: B
+  en: "On the leaves"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option leaf; KAU-POP p.32-33"
+
+opt.lesion_location.node_or_neck:
+  owner: B
+  en: "At a stem joint, or just below the grain head"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option node_or_neck; node and neck blast, KAU-POP p.32"
+
+opt.lesion_location.grain_husk:
+  owner: B
+  en: "On the grain husks"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Option grain_husk; spots on the glume, KAU-POP p.33"
+
+# ==============================================================================
+# PREVENTIVE MEASURES (Owner: B)
+# The key naming plan.prev.<disease>.<item> is a PROPOSAL to agree with Member D.
+# ==============================================================================
+plan.prev.blast.solarised_nursery:
+  owner: B
+  en: "Raise seedlings in a sun-heated (solarised) nursery bed. This can help against leaf blast."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_blast_01; KAU-POP p.15"
+
+plan.prev.blast.seed_treatment:
+  owner: B
+  en: "Treat the seed before sowing, as advised in the Package of Practices."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_blast_02; KAU-POP p.14; the dose is not stated here"
