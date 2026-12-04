@@ -50,3 +50,15 @@ None recorded yet (only one source has been read).
 | F2 | The Day 0 contract files (sheets_format.md and others) were not in the supplied repository. | NOT FOUND |
 | F3 | `KAU-POP-ML` as an extra source_id is a proposal. | NEEDS TEAM CONFIRMATION |
 | F4 | ENGINE.md section 9 says B's seed script normalises likelihoods; the Day 0 brief said Navomy's script does. | NEEDS TEAM CONFIRMATION |
+
+## G. Added during the Day-0 sample CSVs (2026-12-04)
+| # | Gap | Label |
+|---|---|---|
+| G1 | No brown_spot preventive or cultural measure found in POP 2016, so `preventive_measures.csv` has no brown_spot row. | NOT FOUND |
+| G2 | Seed-treatment rates (Carbendazim, P. fluorescens, per kg of seed) are in POP but there is no column for them. Not entered. The proposed `application` column does allow the soil rate (P. fluorescens 2.5 kg/ha) to be stored. | SCHEMA CONFIRMATION REQUIRED |
+| G3 | Rate ranges (Hexaconazole 800-1000 ml/ha, POP p.35) are stored using the proposed `rate_per_ha_max` column. If the team rejects the column, the row must be removed. | SCHEMA CONFIRMATION REQUIRED |
+| G4 | POP does not say whether P. fluorescens is "organic". `organic` left empty in `tr_blast_03`. | EXPERT REVIEW REQUIRED |
+| G5 | Propineb 50 WP appears twice in POP Table 11 (rows A4 and A6, p.35). Only one sample row entered. | EXPERT REVIEW REQUIRED |
+| G6 | Likelihood levels in `likelihoods.csv` (16 rows) are Member B's reading of POP wording. Question `q_spot_centre` is a weak discriminator, since both diseases can show a grey centre. | EXPERT REVIEW REQUIRED |
+| G7 | No PHI, repeat interval or crop-stage limit in POP for any sample fungicide, so those cells are empty. Registration status of all five sample products NOT VERIFIED. | NOT FOUND / NOT VERIFIED |
+| G8 | Option `spindle` replaces Navomy's placeholder `diamond`. | NEEDS TEAM CONFIRMATION |
