@@ -8,6 +8,7 @@ Usage (from docs/contracts/):
     python check_samples.py
     python check_samples.py --samples samples --plan plan_sample_blast.json
     python check_samples.py --keys message_keys_b.yaml --keys message_keys.yaml
+    python check_samples.py --samples ../../knowledge --no-plan   (real data folder)
 
 Exit code 0 = no errors, 1 = errors found. WARN lines do not fail the run.
 
@@ -73,7 +74,11 @@ def read_csv(path):
     if raw.startswith(b"\xef\xbb\xbf"):
         err(path.name, "file starts with a BOM; save as UTF-8 without BOM")
     if b"\r" in raw:
-        err(path.name, "file has CR characters; use LF line endings")
+        if b"\r" in raw.replace(b"\r\n", b""):
+            err(path.name, "file has a stray CR character; use LF line endings")
+        else:
+            warn(path.name, "CRLF line endings in the working copy (Git on Windows converts them; "
+                            "the committed copy is LF, which is what the contract requires)")
     text = raw.decode("utf-8-sig")
     reader = csv.reader(text.splitlines())
     rows = list(reader)
@@ -185,6 +190,8 @@ def main():
     ap.add_argument("--samples", default=str(HERE / "samples"))
     ap.add_argument("--plan", default=str(HERE / "plan_sample_blast.json"))
     ap.add_argument("--schema", default=str(HERE / "plan.schema.json"))
+    ap.add_argument("--no-plan", action="store_true",
+                    help="skip the sample plan (use for the empty or real knowledge/ folder)")
     ap.add_argument("--gaps", default=str(HERE.parent.parent / "data" / "sources" / "GAPS.md"))
     ap.add_argument("--keys", action="append",
                     help="message key YAML (repeat). Default: message_keys_b.yaml and message_keys.yaml here")
@@ -383,12 +390,13 @@ def main():
 
     # ---- rule 11: plan against schema -------------------------------------
     plan_path = Path(a.plan)
-    try:
-        schema = json.loads(Path(a.schema).read_text(encoding="utf-8"))
-        plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
-        err("plan", f"cannot load schema or plan: {e}")
-        plan = None
+    plan = None
+    if not a.no_plan:
+        try:
+            schema = json.loads(Path(a.schema).read_text(encoding="utf-8"))
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            err("plan", f"cannot load schema or plan: {e}")
     if plan is not None:
         jsonschema.Draft202012Validator.check_schema(schema)
         v = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
@@ -399,7 +407,7 @@ def main():
             check_plan_rules(plan, plan_path.name, dis_ids, t_by_id, catalogue)
 
     # ---- report -----------------------------------------------------------
-    print(f"Checked: {', '.join(COLUMNS)}, {plan_path.name}")
+    print(f"Checked: {', '.join(COLUMNS)}" + ("" if a.no_plan else f", {plan_path.name}"))
     print(f"Rows: diseases={len(diseases)} questions={len(questions)} options={len(options)} "
           f"likelihoods={len(likes)} treatments={len(treats)} preventive={len(prevs)}")
     print(f"Message keys read: {len(catalogue)} from {', '.join(p.name for p in key_files)}")
