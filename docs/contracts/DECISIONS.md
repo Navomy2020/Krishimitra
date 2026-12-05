@@ -10,6 +10,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - **Images live in MinIO/S3; only object keys (`case_images.storage_key`) are stored in the DB.**
 - Farmer-visible text is always `{key, params}`; D renders Malayalam/English.
 - Photo limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
+- Retake: the farmer sends new photos to `/health/diagnose` with the `case_id` of the case in state `RETAKE`. It stays the same case (so the one-open-case rule holds) and the photos are stored with `kind = 'retake'`. No limit on the number of retakes for now.
 - Follow-up `answers` use the field names of the engine's `FollowupInput`. The engine returns status in upper case (`IMPROVING`); the gateway lower-cases it for the API and the database.
 - `GET /health/plan/{case_id}` returns `{plan_id, plan}`. `plan` is member B's JSON, unchanged, as defined by `plan.schema.json`.
 
