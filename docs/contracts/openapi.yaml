@@ -270,20 +270,34 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Unprocessable' }
   /health/plan/{case_id}:
-    get:
+    post:
       tags: [Health]
-      operationId: getPlan
-      summary: Get the treatment plan for a confirmed case
+      operationId: createPlan
+      summary: Answer the two plan questions and issue the plan
+      description: |
+        The app asks these just before showing the plan. The gateway stores them on the
+        case, builds the plan and moves the case from `CONFIRMED` to `PLAN_ISSUED`.
+        409 if the case is not `CONFIRMED`, or the diagnosis is `normal` (no plan).
       parameters:
         - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlanRequest' }
+            examples:
+              default:
+                value: { preference: chemical, days_to_harvest: 70 }
+              harvest_unknown:
+                value: { preference: any, days_to_harvest: null }
       responses:
         '200':
-          description: The plan.
+          description: The plan that was issued.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plan' }
               examples:
-                blast:
+                blast: &blast_plan
                   summary: SAMPLE - not for field use (from plan_sample_blast.json)
                   value:
                     {
@@ -349,6 +363,25 @@ paths:
                         "kcc_number": "1800-180-1551"
                       }
                     }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    get:
+      tags: [Health]
+      operationId: getPlan
+      summary: Get the plan already issued for a case
+      description: 409 if no plan has been issued yet (send the POST first).
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: The plan.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+              examples:
+                blast: *blast_plan
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
   /health/followup:
@@ -692,6 +725,13 @@ components:
         case_id: { type: string, format: uuid }
         state: { $ref: '#/components/schemas/CaseState' }
         next: { $ref: '#/components/schemas/NextStep' }
+    PlanRequest:
+      type: object
+      additionalProperties: false
+      required: [preference, days_to_harvest]
+      properties:
+        preference: { type: string, enum: [organic, chemical, any] }
+        days_to_harvest: { type: [integer, 'null'], minimum: 0, description: 'null = the farmer does not know.' }
     Plan:
       description: |
         A's wrapper around member B's treatment plan. `plan` is exactly the JSON

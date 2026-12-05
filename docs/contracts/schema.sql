@@ -16,6 +16,7 @@ CREATE TYPE treatment_type   AS ENUM ('chemical', 'biological', 'cultural');
 CREATE TYPE application_method AS ENUM ('spray', 'soil', 'seed');
 CREATE TYPE language_code    AS ENUM ('ml', 'en');
 CREATE TYPE season_code      AS ENUM ('virippu', 'mundakan', 'puncha');
+CREATE TYPE plan_preference  AS ENUM ('organic', 'chemical', 'any');
 CREATE TYPE case_state       AS ENUM ('NEW', 'RETAKE', 'GATED', 'PREDICTED', 'ASKING',
                                       'CONFIRMED', 'PLAN_ISSUED', 'FOLLOW_UP',
                                       'CLOSED', 'ESCALATED', 'SUPERSEDED');
@@ -199,10 +200,14 @@ CREATE TABLE cases (
   diagnosis      TEXT REFERENCES diseases(id) ON DELETE RESTRICT,
   severity_pct   NUMERIC(5,2) CHECK (severity_pct IS NULL OR severity_pct BETWEEN 0 AND 100),
   superseded_by  UUID REFERENCES cases(id) ON DELETE SET NULL,
+  preference     plan_preference,
+  days_to_harvest INT CHECK (days_to_harvest IS NULL OR days_to_harvest >= 0),
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE  cases IS 'One diagnosis episode for a field; state machine = case_state.';
+COMMENT ON COLUMN cases.preference IS 'Farmer''s treatment preference, asked before the plan; NULL = not asked yet.';
+COMMENT ON COLUMN cases.days_to_harvest IS 'Days to expected harvest as answered with preference; NULL = farmer does not know (or not asked yet).';
 COMMENT ON COLUMN cases.top3 IS 'CNN top-3 after temperature scaling: [{disease_id, prob}, ...].';
 COMMENT ON COLUMN cases.posterior IS 'Current Bayesian posterior: {disease_id: prob, ...}.';
 COMMENT ON COLUMN cases.engine_state IS 'Opaque blob returned by the Q&A engine; the gateway stores and replays it, never parses it.';
