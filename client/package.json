@@ -6,6 +6,10 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
+    "sync-keys": "node -e \"require('fs').copyFileSync('../docs/contracts/message_keys.yaml','src/localization/message_keys.yaml')\"",
+    "predev": "npm run sync-keys",
+    "pretest": "npm run sync-keys",
+    "prebuild": "npm run sync-keys",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
