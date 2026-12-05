@@ -37,6 +37,7 @@ You said you would write `schema.sql` from the contract. These are the points th
 | C6 | In the plan, `field.stage_das` and `field.days_to_harvest` may be `null` when the farmer does not know. Does your engine ever pass null? | Nullable. |
 | C7 | `evidence_note` is internal. Does the engine need it, or any extra likelihood field? | Not used by the engine. |
 | C8 | Stage cut-offs (20/55/90 in `ENGINE.md`) are placeholders. POP 2016 has no growth-stage table; Member B can only supply the page references (see SOURCES.md and GAPS.md). Do you still want them? | Member B supplies whatever POP states, flagged where it is missing. |
+| C9 | **Context prior** (`repo.context_prior`): `ENGINE.md` says Member B supplies it, but no CSV layout exists in any contract, so no `context_prior.csv` has been created. Proposed layout: disease_id, stage, season, level word (the same four levels as likelihoods), evidence_ref. Do you agree with this shape? Member A also needs a table for it. | Uniform prior and no file until the layout is agreed. |
 
 ## Member D: client and language
 
