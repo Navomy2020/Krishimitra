@@ -27,9 +27,9 @@ as dated PDFs in `sources/` and page-cited. Status shows what could actually be 
 
 | source_id | Title | Publisher | Edition / year | URL | Access date | Status | Intended use |
 |---|---|---|---|---|---|---|---|
-| IRRI | Rice Diseases Online Resource, "Rice diseases: Biology and selected management practices" | International Rice Research Institute (IRRI), Los Banos; editors Mew, Hibino, Savary, Vera Cruz, Opulencia, Hettel | 2018 (copyright 2018 IRRI). No edition number stated. | https://rice-diseases.irri.org/ and /contents | 2026-12-04 | Page opened. The chapters are Google Drive PDF links (Part II: fungal, bacterial, virus chapters). **No PDFs saved in sources/ yet.** | Symptoms, look-alike diseases, differential symptoms. Never doses. |
-| IRRI-KB | IRRI Rice Knowledge Bank | IRRI | Unknown, requires verification | http://www.knowledgebank.irri.org/ | 2026-12-04 | **NOT OPENED** (redirect between http and https; my tool could not follow it) | Hispa and stem borer fact sheets (Training > Fact sheets > Pest management, as described by Member B; not verified) |
-| IIRR-portal | Rice Knowledge Management Portal | ICAR-Indian Institute of Rice Research (IIRR) | Unknown, requires verification | http://www.riceportal.in | 2026-12-04 | **NOT OPENED** (redirect loop) | Symptoms, causal organism, favourable conditions. Doses only if POP is silent, flagged. |
+| IRRI | Rice Diseases Online Resource, "Rice diseases: Biology and selected management practices" | International Rice Research Institute (IRRI), Los Banos; editors Mew, Hibino, Savary, Vera Cruz, Opulencia, Hettel | 2018 (copyright 2018 IRRI). No edition number stated. | https://rice-diseases.irri.org/ and /contents | 2026-12-04 | Contents page opened 2026-12-04: 20 chapters, each a Google Drive file link (the page does not say they are PDFs). **All three chapter files were supplied on 2026-12-04 (`irri.zip` and a separate tungro zip); see section 5 for page numbers.** Chapters we need: blast, brown spot, downy mildew = Part II Fungal Ch.2 "Foliar fungal diseases"; bacterial blight, bacterial leaf streak = Part II Bacterial Ch.2 "Foliar bacterial diseases"; tungro = Part II Virus Ch.1 "Leafhopper-borne virus diseases". Bacterial panicle blight: **not listed on the page.** | Symptoms, look-alike diseases, differential symptoms. Never doses. |
+| IRRI-KB | IRRI Rice Knowledge Bank | IRRI | Unknown, requires verification | http://www.knowledgebank.irri.org/ | 2026-12-04 | **NOT OPENED** (redirect between http and https; retried 2026-12-04, still a redirect loop) | Hispa and stem borer fact sheets (Training > Fact sheets > Pest management, as described by Member B; not verified) |
+| IIRR-portal | Rice Knowledge Management Portal | ICAR-Indian Institute of Rice Research (IIRR) | Unknown, requires verification | http://www.riceportal.in | 2026-12-04 | **NOT OPENED** (redirect loop; retried 2026-12-04, same result) | Symptoms, causal organism, favourable conditions. Doses only if POP is silent, flagged. |
 | IIRR-expert | Rice Expert System | ICAR-IIRR | Unknown, requires verification | http://ricexpert.in | 2026-12-04 | **NOT OPENED** (redirect loop). Listed on https://icar-iirr.org/index.php/services/databases (opened). | Same as above |
 | CRRI | Integrated Pest Management Strategies for Rice, Technology Brief No. 6 | ICAR-National Rice Research Institute (NRRI), Cuttack; authors S D Mohapatra et al. | September 2019; no edition stated | https://krishi.icar.gov.in/jspui/bitstream/123456789/44422/1/TB6_Integrated%20Pest%20Management_SD%20Mahapatra.pdf | 2026-12-04 | Opened via web fetch (about 8 pages; covers blast, bacterial blight, brown spot, sheath blight and several pests; has an ETL table). **No PDF saved in sources/ yet; page numbers not verified.** | Indian management context; doses only if POP is silent, with explicit flag |
 | CRRI-2 | "Identification of rice diseases and their management through integrated disease management" | ICAR (NRRI) record on krishi.icar.gov.in | Unknown, requires verification | https://krishi.icar.gov.in/jspui/handle/123456789/34016 | 2026-12-04 | **NOT OPENED** (the site's robots.txt could not be read) | Same as CRRI |
@@ -41,7 +41,18 @@ as dated PDFs in `sources/` and page-cited. Status shows what could actually be 
 |---|---|
 | KAU POP Crops, 2024 edition | SOURCE MISSING. Book only, purchasable from the Directorate of Extension, KAU, Mannuthy (as told by Member B). |
 | KAU POP 2011 online edition (pop.kau.in) | Not used (Member B: outdated for doses). |
-| ICAR-IIRR Rice Clinic documents | SOURCE MISSING (no files supplied). |
+| ICAR-IIRR Rice Clinic documents | SOURCE MISSING (no files supplied). The name "Rice Clinic" does not appear on the IIRR databases page (https://icar-iirr.org/index.php/services/databases, opened 2026-12-04), which lists the Rice Knowledge Management Portal and the Rice Expert System instead. |
+
+## 3a. Which source for which information (proposed, needs team confirmation)
+
+| Need | Use | Do not use it for |
+|---|---|---|
+| Product, dose, timing, Kerala practice | KAU-POP (2016 now; 2024 when obtained) | n/a (primary) |
+| Symptoms and look-alike diseases | KAU-POP first, then the IRRI chapters | Doses |
+| Disease conditions, epidemiology | IRRI chapters, CRRI brief | Doses |
+| Indian management context | CRRI brief (NRRI) | Doses, unless POP is silent and the row is flagged |
+| Detailed symptom differentials | COMPENDIUM (once obtained) | Doses |
+| Malayalam terms | KAU-POP-ML | Facts for rows (images only) |
 
 ## 4. KAU-POP 2016 (English), rice chapter map (from the original PDF)
 
@@ -87,3 +98,30 @@ Citation convention (proposed, needs confirmation): the PRINTED page number, wri
 | tungro | **No symptom or management text found.** Mentioned only as variety reaction (Kanakom) and in Table 8 (ETL: 1 affected hill/m2). | Leaf hopper vector: quinalphos, imidacloprid "if needed" |
 
 Coverage was found by reading the rice chapter text in the PDF; it still needs a human check of the printed pages (EXPERT REVIEW is not needed for this, only a second reading).
+
+## 5. IRRI chapter files supplied 2026-12-04 (`irri.zip`) and where the diseases are
+
+Files: `Fungus Chapter 2--Foliar Diseases.pdf` (115 PDF pages), `Part II Section-2 Chapter 2.pdf` (100 PDF pages) and `Part-II Section 3 Chapter 1.pdf` (121 PDF pages).
+File metadata: all made with Adobe InDesign CC 2017; creation dates 2017-01-16, 2017-06-28 and 2017-06-28. The contents page says 2018. The edition year is therefore taken from the web page, not from the files.
+
+Proposed sub-source ids (needs team confirmation; page numbers restart in each chapter, so plain `IRRI p.50` would be ambiguous):
+
+| source_id | File | Contains |
+|---|---|---|
+| IRRI-FUNG2 | Fungus Chapter 2, Foliar fungal diseases | Brown spot, downy mildew, blast (and others) |
+| IRRI-BACT2 | Part II Section 2 Chapter 2, Foliar bacterial diseases | Bacterial blight, bacterial leaf streak |
+| IRRI-VIR1 | Part II Section 3 Chapter 1, Leafhopper-borne virus diseases | Tungro (RT) and waika (RW), and four other virus diseases |
+
+Citation uses the PRINTED page number (the number printed at the top of the page). In IRRI-FUNG2, PDF pages 59 and 60 are both printed "59", and from PDF page 61 onward printed = PDF minus 1. In IRRI-BACT2 and IRRI-VIR1, printed = PDF page throughout (checked on every page of IRRI-VIR1 while mapping).
+
+| CNN class | Source | Disease section starts (printed page) | Pages found by reading | How it was found |
+|---|---|---|---|---|
+| brown_spot | IRRI-FUNG2 | 2 ("1. Brown spot (BSp)") | Symptoms and lesion description: pp.3-4 (p.4 describes lesion size and halo); seedborne inoculum and conditions favouring the disease: pp.7-9; poor soils and nutrient deficiency: p.9 | Section title found by search; other pages read at their opening text. Sub-section headings could not be extracted, so exact start and end pages still need a human reading. |
+| blast | IRRI-FUNG2 | 46 ("12. Blast (RBl)") | Yield loss and importance: pp.46-48; lesion appearance, resistant and susceptible lesions: p.50; temperature and moisture effects: p.64 (PDF p.65) | Same method. |
+| bacterial_leaf_blight | IRRI-BACT2 | 1 ("1. Bacterial blight (BB)") | Leaf blight symptoms: pp.4-5; kresek (young plants, 1 to 4 weeks after transplanting): p.5 | Same method. |
+| bacterial_leaf_streak | IRRI-BACT2 | 87 ("2. Bacterial leaf streak (BLS)") | Look-alikes (narrow brown spot, BB): p.88 | Same method. |
+| downy_mildew | IRRI-FUNG2 | 16 ("2. Downy mildew (DM)") | not read | Section title only. |
+| tungro | IRRI-VIR1 | 50 ("5. Tungro (RT) and waika (RW)"; the page begins with the previous section's references, so the text proper starts on p.50 or p.51) | Early records and Indian outbreaks (Tamil Nadu, Andhra Pradesh, Orissa): pp.52-53; stunting and leaf discolouration (yellow in japonica, orange in indica), and how severity varies with variety and plant age: pp.58-59; reference list for the chapter follows from about p.89 | Section title found by search; other pages read at their opening text. Same limits as above. |
+| bacterial_panicle_blight | not on the IRRI contents page | n/a | n/a | n/a |
+
+Status of this section: DRAFT. Page numbers are from my reading of page text, not from the books' own indexes. Nothing here is expert-reviewed. IRRI is a symptom and look-alike source only; it gives no doses for Kerala.

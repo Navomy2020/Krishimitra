@@ -448,6 +448,60 @@ ui.diagnosis.new_scan_btn:
   voice_ok: true
   notes: "Start new case"
 
+ui.plan.preference_title:
+  owner: D
+  en: "Which kind of treatment do you prefer?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Asked before the plan; PlanRequest.preference"
+
+ui.plan.preference_organic:
+  owner: D
+  en: "Organic"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "preference = organic"
+
+ui.plan.preference_chemical:
+  owner: D
+  en: "Chemical"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "preference = chemical"
+
+ui.plan.preference_any:
+  owner: D
+  en: "Either is fine"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "preference = any"
+
+ui.plan.days_to_harvest_label:
+  owner: D
+  en: "About how many days until harvest?"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Asked before the plan; PlanRequest.days_to_harvest"
+
+ui.plan.harvest_unknown:
+  owner: D
+  en: "I do not know"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "days_to_harvest = null"
+
 ui.reminders.title:
   owner: D
   en: "Care reminders"

@@ -8,6 +8,7 @@ Usage (from docs/contracts/):
     python check_samples.py
     python check_samples.py --samples samples --plan plan_sample_blast.json
     python check_samples.py --keys message_keys_b.yaml --keys message_keys.yaml
+    python check_samples.py --samples ../../knowledge --no-plan   (real data folder)
 
 Exit code 0 = no errors, 1 = errors found. WARN lines do not fail the run.
 
@@ -37,13 +38,13 @@ SOURCES = {"KAU-POP", "KAU-POP-ML", "IRRI", "IRRI-KB", "IIRR", "CRRI", "CRRI-2",
 
 COLUMNS = {
     "diseases.csv": ["id", "name_en", "name_ml", "pathogen", "plant_part", "pop_ref"],
-    "questions.csv": ["id", "text_key", "image_hint", "separates", "evidence_ref"],
-    "question_options.csv": ["question_id", "option_id", "label_key", "image_hint"],
-    "likelihoods.csv": ["disease_id", "question_id", "option_id", "level", "evidence_ref",
+    "questions.csv": ["id", "text_key", "image_hint_url", "separates", "evidence_ref"],
+    "question_options.csv": ["question_id", "option_id", "label_key", "image_hint_url"],
+    "likelihoods.csv": ["disease_id", "question_id", "option_id", "level", "pop_ref",
                         "evidence_note", "reviewed_by"],
     "treatments.csv": ["id", "disease_id", "type", "application", "product", "rate_per_l",
                        "rate_per_ha", "rate_per_ha_max", "rate_unit", "water_l_per_ha",
-                       "repeat_days", "phi_days", "stage_min_das", "stage_max_das", "organic",
+                       "repeat_days", "phi_days", "stage_min", "stage_max", "organic",
                        "pop_ref", "reviewed_by", "notes"],
     "preventive_measures.csv": ["id", "disease_id", "text_key", "pop_ref"],
 }
@@ -73,7 +74,11 @@ def read_csv(path):
     if raw.startswith(b"\xef\xbb\xbf"):
         err(path.name, "file starts with a BOM; save as UTF-8 without BOM")
     if b"\r" in raw:
-        err(path.name, "file has CR characters; use LF line endings")
+        if b"\r" in raw.replace(b"\r\n", b""):
+            err(path.name, "file has a stray CR character; use LF line endings")
+        else:
+            warn(path.name, "CRLF line endings in the working copy (Git on Windows converts them; "
+                            "the committed copy is LF, which is what the contract requires)")
     text = raw.decode("utf-8-sig")
     reader = csv.reader(text.splitlines())
     rows = list(reader)
@@ -185,6 +190,8 @@ def main():
     ap.add_argument("--samples", default=str(HERE / "samples"))
     ap.add_argument("--plan", default=str(HERE / "plan_sample_blast.json"))
     ap.add_argument("--schema", default=str(HERE / "plan.schema.json"))
+    ap.add_argument("--no-plan", action="store_true",
+                    help="skip the sample plan (use for the empty or real knowledge/ folder)")
     ap.add_argument("--gaps", default=str(HERE.parent.parent / "data" / "sources" / "GAPS.md"))
     ap.add_argument("--keys", action="append",
                     help="message key YAML (repeat). Default: message_keys_b.yaml and message_keys.yaml here")
@@ -297,8 +304,8 @@ def main():
             err(w, f"({r['question_id']}, {r['option_id']}) is not in question_options.csv")
         if r["level"] not in LEVELS:
             err(w, f"level '{r['level']}' must be one of {sorted(LEVELS)}")
-        if not cite_ok(r["evidence_ref"]):
-            err(w, f"evidence_ref '{r['evidence_ref']}' is not a valid citation")
+        if not cite_ok(r["pop_ref"]):
+            err(w, f"pop_ref '{r['pop_ref']}' is not a valid citation")
         if not r["evidence_note"]:
             err(w, "evidence_note is empty")
         elif len(r["evidence_note"]) > 200:
@@ -344,16 +351,16 @@ def main():
         number(r["water_l_per_ha"], w, "water_l_per_ha", strict=True)
         integer(r["repeat_days"], w, "repeat_days", 1)
         integer(r["phi_days"], w, "phi_days", 0)
-        lo = integer(r["stage_min_das"], w, "stage_min_das")
-        hi = integer(r["stage_max_das"], w, "stage_max_das")
+        lo = integer(r["stage_min"], w, "stage_min")
+        hi = integer(r["stage_max"], w, "stage_max")
         if lo is not None and hi is not None and hi < lo:
-            err(w, "stage_max_das is smaller than stage_min_das")
+            err(w, "stage_max is smaller than stage_min")
         if r["organic"] not in ("", "true", "false"):
             err(w, f"organic '{r['organic']}' must be empty, true or false")
         if not cite_ok(r["pop_ref"]):
             err(w, f"pop_ref '{r['pop_ref']}' is not a valid citation")
         has_dose = has_rate or any(r[c] for c in ("water_l_per_ha", "repeat_days", "phi_days",
-                                                  "stage_min_das", "stage_max_das"))
+                                                  "stage_min", "stage_max"))
         if has_dose and not r["pop_ref"].startswith("KAU-POP"):
             err(w, "a dose, rate, interval or PHI needs a KAU-POP pop_ref")
         if r["reviewed_by"]:
@@ -383,12 +390,13 @@ def main():
 
     # ---- rule 11: plan against schema -------------------------------------
     plan_path = Path(a.plan)
-    try:
-        schema = json.loads(Path(a.schema).read_text(encoding="utf-8"))
-        plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
-        err("plan", f"cannot load schema or plan: {e}")
-        plan = None
+    plan = None
+    if not a.no_plan:
+        try:
+            schema = json.loads(Path(a.schema).read_text(encoding="utf-8"))
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            err("plan", f"cannot load schema or plan: {e}")
     if plan is not None:
         jsonschema.Draft202012Validator.check_schema(schema)
         v = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
@@ -399,7 +407,7 @@ def main():
             check_plan_rules(plan, plan_path.name, dis_ids, t_by_id, catalogue)
 
     # ---- report -----------------------------------------------------------
-    print(f"Checked: {', '.join(COLUMNS)}, {plan_path.name}")
+    print(f"Checked: {', '.join(COLUMNS)}" + ("" if a.no_plan else f", {plan_path.name}"))
     print(f"Rows: diseases={len(diseases)} questions={len(questions)} options={len(options)} "
           f"likelihoods={len(likes)} treatments={len(treats)} preventive={len(prevs)}")
     print(f"Message keys read: {len(catalogue)} from {', '.join(p.name for p in key_files)}")

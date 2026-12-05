@@ -7,7 +7,7 @@ Scope of the samples: **blast** and **brown_spot** only. Full data entry for all
 Legend for labels used below:
 - **PROPOSAL** = my design choice, not yet agreed.
 - **OPEN** = a question for a named teammate.
-- **SCHEMA CONFIRMATION REQUIRED** = depends on Member A's `schema.sql`, which does not exist in the repository yet.
+- **SCHEMA CONFIRMATION REQUIRED** = the mapping to Member A's `schema.sql` is not yet confirmed. Column names now follow `schema.sql`; the file `questions.csv` loads into table `symptom_questions`. `separates` is converted to an array and `p` is computed from `level` by the seed script. `evidence_note`, `notes` and the question `evidence_ref` stay in the CSV only.
 
 ---
 
@@ -58,7 +58,7 @@ Message keys must also satisfy Member D's rules (`docs/contracts/message_keys.ya
 
 ## 4. Column definitions
 
-For every table: "Maps to" is **SCHEMA CONFIRMATION REQUIRED** until Member A supplies `schema.sql`.
+For every table: "Maps to" is **SCHEMA CONFIRMATION REQUIRED** until Member A confirms each mapping.
 
 ### 4.1 `diseases.csv`
 
@@ -79,7 +79,7 @@ Validation: `id` values must all exist in `class_names.json`; if POP does not co
 |---|---|---|---|---|---|---|
 | `id` | Question id | text | yes | `q_` pattern, unique | n/a | SCHEMA CONFIRMATION REQUIRED |
 | `text_key` | Message key of the question wording | text | yes | must exist in the message-key catalogue | n/a | SCHEMA CONFIRMATION REQUIRED |
-| `image_hint` | Picture to show with the question | text | no | OPEN: format to be agreed with Member D (suggestion: a relative image file name, or empty) | n/a | SCHEMA CONFIRMATION REQUIRED |
+| `image_hint_url` | Picture to show with the question | text (URL) | no | a URL, or empty. OPEN: hosting to be agreed with Member D | n/a | SCHEMA CONFIRMATION REQUIRED |
 | `separates` | Disease ids the question helps tell apart | text list | yes | ids joined by `;`, each must exist in `diseases.csv`, at least two | n/a | SCHEMA CONFIRMATION REQUIRED (Member A may prefer a join table) |
 | `evidence_ref` | Source for the symptom difference | citation | yes | citation format | required | SCHEMA CONFIRMATION REQUIRED |
 
@@ -90,7 +90,7 @@ Validation: `id` values must all exist in `class_names.json`; if POP does not co
 | `question_id` | The question the option belongs to | text | yes | must exist in `questions.csv` | SCHEMA CONFIRMATION REQUIRED |
 | `option_id` | Option id | text | yes | unique within `question_id` | SCHEMA CONFIRMATION REQUIRED |
 | `label_key` | Message key of the option label | text | yes | must exist in the message-key catalogue | SCHEMA CONFIRMATION REQUIRED |
-| `image_hint` | Picture for the option | text | no | OPEN: same format question as above | SCHEMA CONFIRMATION REQUIRED |
+| `image_hint_url` | Picture for the option | text (URL) | no | a URL, or empty; same open point as above | SCHEMA CONFIRMATION REQUIRED |
 
 Primary key: (`question_id`, `option_id`). Each question needs at least two options. The "not sure" button is a Member D common key (`common.not_sure`). OPEN: whether it needs a likelihood row (see section 6).
 
@@ -102,7 +102,7 @@ Primary key: (`question_id`, `option_id`). Each question needs at least two opti
 | `question_id` | Question | text | yes | exists in `questions.csv` | SCHEMA CONFIRMATION REQUIRED |
 | `option_id` | Option | text | yes | exists for that question | SCHEMA CONFIRMATION REQUIRED |
 | `level` | How often this answer is expected for this disease | text | yes | `always`, `often`, `sometimes`, `rarely` (exact strings) | SCHEMA CONFIRMATION REQUIRED |
-| `evidence_ref` | Source page the level is based on | citation | yes | citation format | SCHEMA CONFIRMATION REQUIRED |
+| `pop_ref` | Source page the level is based on | citation | yes | citation format | SCHEMA CONFIRMATION REQUIRED |
 | `evidence_note` | Short paraphrase of the justification, with page reference | text | yes | short, paraphrased, no copied paragraphs (proposed maximum 200 characters), internal only, not shown to farmers | SCHEMA CONFIRMATION REQUIRED |
 | `reviewed_by` | Expert who signed off | text | no | empty until an agricultural expert reviews | SCHEMA CONFIRMATION REQUIRED |
 
@@ -124,8 +124,8 @@ Primary key: (`disease_id`, `question_id`, `option_id`). Exactly one row per com
 | `water_l_per_ha` | Spray fluid volume per hectare | number, litres | no | > 0 | SCHEMA CONFIRMATION REQUIRED |
 | `repeat_days` | Days between repeat applications | integer, days | no | > 0; empty if POP gives none | SCHEMA CONFIRMATION REQUIRED |
 | `phi_days` | Pre-harvest interval | integer, days | no | >= 0; empty if POP gives none | SCHEMA CONFIRMATION REQUIRED |
-| `stage_min_das` | Earliest crop age for use | integer, days after sowing | no | >= 0 | SCHEMA CONFIRMATION REQUIRED |
-| `stage_max_das` | Latest crop age for use | integer, days after sowing | no | >= `stage_min_das` if both given | SCHEMA CONFIRMATION REQUIRED |
+| `stage_min` | Earliest crop age for use | integer, days after sowing | no | >= 0 | SCHEMA CONFIRMATION REQUIRED |
+| `stage_max` | Latest crop age for use | integer, days after sowing | no | >= `stage_min` if both given | SCHEMA CONFIRMATION REQUIRED |
 | `organic` | Whether the option is organic | boolean | when supplied | `true` or `false` | SCHEMA CONFIRMATION REQUIRED |
 | `pop_ref` | Citation for the row | citation | yes | must start with `KAU-POP` whenever any dose, rate, interval or PHI is present | SCHEMA CONFIRMATION REQUIRED |
 | `reviewed_by` | Expert who signed off | text | no | empty until reviewed | SCHEMA CONFIRMATION REQUIRED |
@@ -133,7 +133,7 @@ Primary key: (`disease_id`, `question_id`, `option_id`). Exactly one row per com
 
 Rules: product, dose, rate, interval and PHI come only from KAU-POP. A missing value stays empty and the gap is recorded in `data/sources/GAPS.md`. Product registration or restriction status is checked by Member B personally and is never decided in this file.
 
-**Proposed additions to the Day-0 column list (NOT agreed).** The Day-0 brief lists 16 treatment columns. Member B proposes two more, `application` and `rate_per_ha_max`, so that POP's soil-application rates and dose ranges can be stored without picking a value or hiding the method. The team may accept or reject them. If rejected, the two columns are dropped and the samples revert to the 16-column form.
+**Additions to the Day-0 column list (now in `schema.sql`).** The Day-0 brief lists 16 treatment columns. Member B proposes two more, `application` and `rate_per_ha_max`, so that POP's soil-application rates and dose ranges can be stored without picking a value or hiding the method. `schema.sql` has both, and also `water_l_per_ha`.
 
 **Still not representable (OPEN, Navya and Navomy):** seed-treatment rates are per kg of seed (for example 10 g per kg), and there is no column for them. They are not entered.
 

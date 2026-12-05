@@ -13,8 +13,10 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- gen_random_uuid()
 CREATE TYPE plant_part       AS ENUM ('leaf', 'stem', 'panicle', 'hill');
 CREATE TYPE likelihood_level AS ENUM ('always', 'often', 'sometimes', 'rarely');
 CREATE TYPE treatment_type   AS ENUM ('chemical', 'biological', 'cultural');
+CREATE TYPE application_method AS ENUM ('spray', 'soil', 'seed');
 CREATE TYPE language_code    AS ENUM ('ml', 'en');
 CREATE TYPE season_code      AS ENUM ('virippu', 'mundakan', 'puncha');
+CREATE TYPE plan_preference  AS ENUM ('organic', 'chemical', 'any');
 CREATE TYPE case_state       AS ENUM ('NEW', 'RETAKE', 'GATED', 'PREDICTED', 'ASKING',
                                       'CONFIRMED', 'PLAN_ISSUED', 'FOLLOW_UP',
                                       'CLOSED', 'ESCALATED', 'SUPERSEDED');
@@ -44,17 +46,19 @@ END $$;
 CREATE TABLE diseases (
   id         TEXT PRIMARY KEY,
   name_en    TEXT NOT NULL,
-  name_ml    TEXT NOT NULL,
+  name_ml    TEXT,
   pathogen   TEXT,
-  plant_part plant_part NOT NULL,
-  pop_ref    TEXT NOT NULL,
+  plant_part plant_part,
+  pop_ref    TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (id = 'normal' OR plant_part IS NOT NULL)
 );
 COMMENT ON TABLE  diseases IS 'Rice disease catalogue. Knowledge data, seeded from spreadsheets.';
-COMMENT ON COLUMN diseases.id IS 'Stable human-readable id. MUST equal an entry in training/class_names.json (checked by seed script, not by DB).';
+COMMENT ON COLUMN diseases.id IS 'Stable human-readable id. MUST equal an entry in disease_classifier_v1/class_names.json (checked by seed script, not by DB).';
 COMMENT ON COLUMN diseases.plant_part IS 'Main plant part where symptoms show; drives which photo the engine may request.';
-COMMENT ON COLUMN diseases.pop_ref IS 'Citation into the KAU Package of Practices (section/page).';
+COMMENT ON COLUMN diseases.pop_ref IS 'Citation into the KAU Package of Practices. NULL when POP does not cover the class (see data/sources/GAPS.md).';
+COMMENT ON COLUMN diseases.name_ml IS 'Malayalam name; NULL until translated.';
 
 CREATE TABLE symptom_questions (
   id             TEXT PRIMARY KEY,
@@ -103,23 +107,32 @@ CREATE TABLE treatments (
   id          TEXT PRIMARY KEY,
   disease_id  TEXT NOT NULL REFERENCES diseases(id) ON DELETE CASCADE,
   type        treatment_type NOT NULL,
-  product     TEXT NOT NULL,
+  application application_method,
+  product     TEXT,
   rate_per_l  NUMERIC(10,3) CHECK (rate_per_l  IS NULL OR rate_per_l  >= 0),
   rate_per_ha NUMERIC(10,3) CHECK (rate_per_ha IS NULL OR rate_per_ha >= 0),
+  rate_per_ha_max NUMERIC(10,3),
   rate_unit   TEXT,
+  water_l_per_ha  NUMERIC(10,3) CHECK (water_l_per_ha IS NULL OR water_l_per_ha > 0),
   repeat_days INT CHECK (repeat_days IS NULL OR repeat_days > 0),
   phi_days    INT CHECK (phi_days    IS NULL OR phi_days    >= 0),
   stage_min   INT CHECK (stage_min   IS NULL OR stage_min   >= 0),
   stage_max   INT CHECK (stage_max   IS NULL OR stage_max   >= 0),
-  organic     BOOLEAN NOT NULL DEFAULT false,
+  organic     BOOLEAN,
   pop_ref     TEXT NOT NULL,
   reviewed_by TEXT,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (stage_min IS NULL OR stage_max IS NULL OR stage_min <= stage_max)
+  CHECK (stage_min IS NULL OR stage_max IS NULL OR stage_min <= stage_max),
+  CHECK (type = 'cultural' OR (application IS NOT NULL AND product IS NOT NULL)),
+  CHECK (rate_per_ha_max IS NULL OR (rate_per_ha IS NOT NULL AND rate_per_ha_max >= rate_per_ha))
 );
 COMMENT ON TABLE  treatments IS 'Deterministic treatment options from KAU POP. Doses are NUMERIC, never float.';
-COMMENT ON COLUMN treatments.rate_unit IS 'Unit of rate_per_l / rate_per_ha (e.g. g, ml, kg).';
+COMMENT ON COLUMN treatments.rate_unit IS 'Unit of rate_per_l / rate_per_ha / rate_per_ha_max (e.g. g, ml, kg).';
+COMMENT ON COLUMN treatments.application IS 'How it is applied. Required unless type = cultural.';
+COMMENT ON COLUMN treatments.rate_per_ha_max IS 'Upper value of a POP dose range; rate_per_ha is the lower value.';
+COMMENT ON COLUMN treatments.water_l_per_ha IS 'Spray fluid volume in litres per hectare; NULL if POP gives none.';
+COMMENT ON COLUMN treatments.organic IS 'NULL = unknown. Never treat NULL as organic or as non-organic.';
 COMMENT ON COLUMN treatments.repeat_days IS 'Days between repeat applications.';
 COMMENT ON COLUMN treatments.phi_days IS 'Pre-harvest interval: days that must pass between last application and harvest.';
 COMMENT ON COLUMN treatments.stage_min IS 'Earliest crop stage, in days after sowing.';
@@ -187,10 +200,14 @@ CREATE TABLE cases (
   diagnosis      TEXT REFERENCES diseases(id) ON DELETE RESTRICT,
   severity_pct   NUMERIC(5,2) CHECK (severity_pct IS NULL OR severity_pct BETWEEN 0 AND 100),
   superseded_by  UUID REFERENCES cases(id) ON DELETE SET NULL,
+  preference     plan_preference,
+  days_to_harvest INT CHECK (days_to_harvest IS NULL OR days_to_harvest >= 0),
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE  cases IS 'One diagnosis episode for a field; state machine = case_state.';
+COMMENT ON COLUMN cases.preference IS 'Farmer''s treatment preference, asked before the plan; NULL = not asked yet.';
+COMMENT ON COLUMN cases.days_to_harvest IS 'Days to expected harvest as answered with preference; NULL = farmer does not know (or not asked yet).';
 COMMENT ON COLUMN cases.top3 IS 'CNN top-3 after temperature scaling: [{disease_id, prob}, ...].';
 COMMENT ON COLUMN cases.posterior IS 'Current Bayesian posterior: {disease_id: prob, ...}.';
 COMMENT ON COLUMN cases.engine_state IS 'Opaque blob returned by the Q&A engine; the gateway stores and replays it, never parses it.';
@@ -271,7 +288,7 @@ CREATE TABLE followups (
 );
 COMMENT ON TABLE  followups IS 'Follow-up check-ins after the plan is issued.';
 COMMENT ON COLUMN followups.day IS 'Days since plan issue: 7 or 14 (Day 14 pending meeting decision).';
-COMMENT ON COLUMN followups.answers IS 'Follow-up questionnaire answers.';
+COMMENT ON COLUMN followups.answers IS 'Check-in answers, shaped as FollowupAnswers in openapi.yaml.';
 CREATE INDEX ix_followups_case ON followups (case_id);
 
 CREATE TABLE escalations (

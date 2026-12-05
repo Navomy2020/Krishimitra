@@ -10,6 +10,10 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - **Images live in MinIO/S3; only object keys (`case_images.storage_key`) are stored in the DB.**
 - Farmer-visible text is always `{key, params}`; D renders Malayalam/English.
 - Photo limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
+- Treatment preference and days to harvest are asked just before the plan: `POST /health/plan/{case_id}` stores them on the case (`cases.preference`, `cases.days_to_harvest`) and issues the plan; `GET` returns the issued plan. Severity is not collected for now.
+- Retake: the farmer sends new photos to `/health/diagnose` with the `case_id` of the case in state `RETAKE`. It stays the same case (so the one-open-case rule holds) and the photos are stored with `kind = 'retake'`. No limit on the number of retakes for now.
+- Follow-up `answers` use the field names of the engine's `FollowupInput`. The engine returns status in upper case (`IMPROVING`); the gateway lower-cases it for the API and the database.
+- `GET /health/plan/{case_id}` returns `{plan_id, plan}`. `plan` is member B's JSON, unchanged, as defined by `plan.schema.json`.
 
 ## 2. Open for the contracts meeting (my suggestion in bold)
 
@@ -31,7 +35,8 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 4. Extra constraints beyond the brief: `UNIQUE(case_id, day)` on followups; `sha256` must be 64 lowercase hex chars; `case_events` blocks UPDATE by trigger; `updated_at` is maintained by trigger.
 5. FK delete rules: farmer -> fields -> cases -> events/images/plans/followups/escalations are `CASCADE`; `cases.diagnosis -> diseases` is `RESTRICT`; `cases.superseded_by` is `SET NULL`; knowledge children cascade from `diseases`/`symptom_questions`.
 6. `treatments.id` and `preventive_measures.id` are TEXT (knowledge data); `stage_min/max` are INT days after sowing.
-7. `pop_ref` is NOT NULL on `diseases` and `treatments` (as specified) but nullable on `likelihoods` and `preventive_measures` (not specified as required).
+   Changed to fit B's CSVs: `treatments` has `application`, `rate_per_ha_max`, `water_l_per_ha`; `product` may be empty only for `cultural`; `organic` empty means unknown.
+7. `pop_ref` is NOT NULL on `treatments` only. It is nullable on `diseases` (POP does not cover every class), `likelihoods` and `preventive_measures`. `diseases.name_ml` is nullable until translated; `plant_part` may be empty only for `normal`.
 8. API: `Diagnosis.posterior` is a single number (posterior of `disease_id`), not a map. `NextStep` carries a `type` discriminator (`question|diagnosis|retake|escalation`).
 9. API: `/health/symptoms` request is `{field_id, picks:[{question_id, option_id}]}` (my proposal).
 10. API: `/health/followup` sends `answers` as a JSON-encoded multipart part; 409 is returned when the case is not in a state that accepts the call.
@@ -44,7 +49,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 **Member B (knowledge / plan)**
 - `diseases.id` values must equal `training/class_names.json` (C owns that file; it did not exist when I wrote this).
 - Agree level-word normalisation (#7) and that the seed script (B5) validates sum-to-1 per (disease, question).
-- Agree `plan.schema.json`; then replace the `Plan` placeholder (`TODO-B`) in openapi.yaml and set `plans.plan_schema_version`.
+- Agree `plan.schema.json` (openapi.yaml now references it) and set `plans.plan_schema_version` from it.
 - Confirm numeric columns/units for treatments (`rate_unit`, per-L vs per-ha, `phi_days`, stage range).
 - List all message keys (`text_key`, `label_key`, `plan.*`, `prev.*`) for D.
 
@@ -53,7 +58,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - Confirm `top3` shape `[{disease_id, prob}]`, and that `engine_state` is an opaque blob the gateway only stores and returns.
 - Confirm the confidence threshold behind `Diagnosis.confirmed`, and when the engine returns Retake / Escalation.
 - Confirm the rice-or-not gate (#4), the weather decision (#2) and the cap of 3 questions.
-- Confirm follow-up answer keys and how the new-leaf photo changes `status`.
+- Confirm how the new-leaf photo changes `status`.
 
 **Member D (app)**
 - Run Prism on `openapi.yaml`; check every screen against the examples (question, diagnosis, retake, escalation, plan, errors).

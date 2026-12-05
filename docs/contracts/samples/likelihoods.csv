@@ -1,4 +1,4 @@
-disease_id,question_id,option_id,level,evidence_ref,evidence_note,reviewed_by
+disease_id,question_id,option_id,level,pop_ref,evidence_note,reviewed_by
 blast,q_lesion_shape,spindle,always,KAU-POP p.32,Leaf spots are described as spindle shaped (p.32),
 blast,q_lesion_shape,oval,rarely,KAU-POP p.32,Oval or oblong spots are not described for blast (p.32),
 blast,q_lesion_shape,streak,rarely,KAU-POP p.32,Narrow linear streaks are not described for blast (p.32),
