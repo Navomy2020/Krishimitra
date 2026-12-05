@@ -10,6 +10,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - **Images live in MinIO/S3; only object keys (`case_images.storage_key`) are stored in the DB.**
 - Farmer-visible text is always `{key, params}`; D renders Malayalam/English.
 - Photo limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
+- Follow-up `answers` use the field names of the engine's `FollowupInput`. The engine returns status in upper case (`IMPROVING`); the gateway lower-cases it for the API and the database.
 - `GET /health/plan/{case_id}` returns `{plan_id, plan}`. `plan` is member B's JSON, unchanged, as defined by `plan.schema.json`.
 
 ## 2. Open for the contracts meeting (my suggestion in bold)
@@ -55,7 +56,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - Confirm `top3` shape `[{disease_id, prob}]`, and that `engine_state` is an opaque blob the gateway only stores and returns.
 - Confirm the confidence threshold behind `Diagnosis.confirmed`, and when the engine returns Retake / Escalation.
 - Confirm the rice-or-not gate (#4), the weather decision (#2) and the cap of 3 questions.
-- Confirm follow-up answer keys and how the new-leaf photo changes `status`.
+- Confirm how the new-leaf photo changes `status`.
 
 **Member D (app)**
 - Run Prism on `openapi.yaml`; check every screen against the examples (question, diagnosis, retake, escalation, plan, errors).

@@ -283,7 +283,7 @@ CREATE TABLE followups (
 );
 COMMENT ON TABLE  followups IS 'Follow-up check-ins after the plan is issued.';
 COMMENT ON COLUMN followups.day IS 'Days since plan issue: 7 or 14 (Day 14 pending meeting decision).';
-COMMENT ON COLUMN followups.answers IS 'Follow-up questionnaire answers.';
+COMMENT ON COLUMN followups.answers IS 'Check-in answers, shaped as FollowupAnswers in openapi.yaml.';
 CREATE INDEX ix_followups_case ON followups (case_id);
 
 CREATE TABLE escalations (

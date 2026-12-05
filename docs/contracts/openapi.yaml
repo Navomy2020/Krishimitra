@@ -361,7 +361,7 @@ paths:
                 value:
                   case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
                   day: 7
-                  answers: { new_lesions: false, spread: stable, applied_treatment: true }
+                  answers: { treatment_applied: true, new_lesions_on_new_leaves: false, patch_spreading: false, pct_hills_affected: 10 }
                   photo: '(binary JPEG of a new leaf, <= 5 MB)'
       responses:
         '200':
@@ -696,12 +696,22 @@ components:
       properties:
         case_id: { type: string, format: uuid }
         day: { type: integer, enum: [7, 14] }
-        answers:
-          type: object
-          additionalProperties: true
-          description: JSON object sent as a string part. Keys TBD with B/C.
+        answers: { $ref: '#/components/schemas/FollowupAnswers' }
         photo: { type: string, format: binary, description: 'New-leaf photo; JPEG or PNG, max 5 MB.' }
+    FollowupAnswers:
+      description: |
+        Check-in answers, sent as a JSON part. Names are those of the engine's
+        FollowupInput (engine_interface.py); `day` is a separate field.
+      type: object
+      additionalProperties: false
+      required: [treatment_applied, new_lesions_on_new_leaves, patch_spreading, pct_hills_affected]
+      properties:
+        treatment_applied: { type: boolean }
+        new_lesions_on_new_leaves: { type: boolean }
+        patch_spreading: { type: boolean }
+        pct_hills_affected: { type: integer, minimum: 0, maximum: 100 }
     FollowupStatus:
+      description: Lower-case form of the engine's FollowupStatus; the gateway converts it.
       type: string
       enum: [improving, stable, worsening, not_treated]
     FollowupResponse:
