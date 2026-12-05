@@ -1,0 +1,3 @@
+target-version = "py311"
+# "app" lives directly under backend/, so ruff treats it as our own code.
+src = ["."]

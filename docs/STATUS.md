@@ -1,4 +1,13 @@
-\# Status
+# Status
+
+| Member | Done | Doing | Blocked on |
+|---|---|---|---|
+| A, Navya (backend, integration) | Day 0 contracts, schema and seed script fixes | A1: skeleton, config, PostgreSQL, CI | Nothing |
+| B, Sulfa (knowledge) | Expert tracker, source notes, POP extraction (blast, BLB, brown spot), header-only CSVs | (B to fill) | (B to fill) |
+| C (engine) | (C to fill) | (C to fill) | (C to fill) |
+| D, Nandana (client, language) | PWA skeleton, message catalogue, renderer + tests, mock API | Screens 1 to 3 (from D's "Next" below) | (D to fill) |
+
+Each member updates their own row.
 
 
 
