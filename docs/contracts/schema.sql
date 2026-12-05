@@ -13,6 +13,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- gen_random_uuid()
 CREATE TYPE plant_part       AS ENUM ('leaf', 'stem', 'panicle', 'hill');
 CREATE TYPE likelihood_level AS ENUM ('always', 'often', 'sometimes', 'rarely');
 CREATE TYPE treatment_type   AS ENUM ('chemical', 'biological', 'cultural');
+CREATE TYPE application_method AS ENUM ('spray', 'soil', 'seed');
 CREATE TYPE language_code    AS ENUM ('ml', 'en');
 CREATE TYPE season_code      AS ENUM ('virippu', 'mundakan', 'puncha');
 CREATE TYPE case_state       AS ENUM ('NEW', 'RETAKE', 'GATED', 'PREDICTED', 'ASKING',
@@ -44,17 +45,19 @@ END $$;
 CREATE TABLE diseases (
   id         TEXT PRIMARY KEY,
   name_en    TEXT NOT NULL,
-  name_ml    TEXT NOT NULL,
+  name_ml    TEXT,
   pathogen   TEXT,
-  plant_part plant_part NOT NULL,
-  pop_ref    TEXT NOT NULL,
+  plant_part plant_part,
+  pop_ref    TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (id = 'normal' OR plant_part IS NOT NULL)
 );
 COMMENT ON TABLE  diseases IS 'Rice disease catalogue. Knowledge data, seeded from spreadsheets.';
-COMMENT ON COLUMN diseases.id IS 'Stable human-readable id. MUST equal an entry in training/class_names.json (checked by seed script, not by DB).';
+COMMENT ON COLUMN diseases.id IS 'Stable human-readable id. MUST equal an entry in disease_classifier_v1/class_names.json (checked by seed script, not by DB).';
 COMMENT ON COLUMN diseases.plant_part IS 'Main plant part where symptoms show; drives which photo the engine may request.';
-COMMENT ON COLUMN diseases.pop_ref IS 'Citation into the KAU Package of Practices (section/page).';
+COMMENT ON COLUMN diseases.pop_ref IS 'Citation into the KAU Package of Practices. NULL when POP does not cover the class (see data/sources/GAPS.md).';
+COMMENT ON COLUMN diseases.name_ml IS 'Malayalam name; NULL until translated.';
 
 CREATE TABLE symptom_questions (
   id             TEXT PRIMARY KEY,
@@ -103,23 +106,32 @@ CREATE TABLE treatments (
   id          TEXT PRIMARY KEY,
   disease_id  TEXT NOT NULL REFERENCES diseases(id) ON DELETE CASCADE,
   type        treatment_type NOT NULL,
-  product     TEXT NOT NULL,
+  application application_method,
+  product     TEXT,
   rate_per_l  NUMERIC(10,3) CHECK (rate_per_l  IS NULL OR rate_per_l  >= 0),
   rate_per_ha NUMERIC(10,3) CHECK (rate_per_ha IS NULL OR rate_per_ha >= 0),
+  rate_per_ha_max NUMERIC(10,3),
   rate_unit   TEXT,
+  water_l_per_ha  NUMERIC(10,3) CHECK (water_l_per_ha IS NULL OR water_l_per_ha > 0),
   repeat_days INT CHECK (repeat_days IS NULL OR repeat_days > 0),
   phi_days    INT CHECK (phi_days    IS NULL OR phi_days    >= 0),
   stage_min   INT CHECK (stage_min   IS NULL OR stage_min   >= 0),
   stage_max   INT CHECK (stage_max   IS NULL OR stage_max   >= 0),
-  organic     BOOLEAN NOT NULL DEFAULT false,
+  organic     BOOLEAN,
   pop_ref     TEXT NOT NULL,
   reviewed_by TEXT,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (stage_min IS NULL OR stage_max IS NULL OR stage_min <= stage_max)
+  CHECK (stage_min IS NULL OR stage_max IS NULL OR stage_min <= stage_max),
+  CHECK (type = 'cultural' OR (application IS NOT NULL AND product IS NOT NULL)),
+  CHECK (rate_per_ha_max IS NULL OR (rate_per_ha IS NOT NULL AND rate_per_ha_max >= rate_per_ha))
 );
 COMMENT ON TABLE  treatments IS 'Deterministic treatment options from KAU POP. Doses are NUMERIC, never float.';
-COMMENT ON COLUMN treatments.rate_unit IS 'Unit of rate_per_l / rate_per_ha (e.g. g, ml, kg).';
+COMMENT ON COLUMN treatments.rate_unit IS 'Unit of rate_per_l / rate_per_ha / rate_per_ha_max (e.g. g, ml, kg).';
+COMMENT ON COLUMN treatments.application IS 'How it is applied. Required unless type = cultural.';
+COMMENT ON COLUMN treatments.rate_per_ha_max IS 'Upper value of a POP dose range; rate_per_ha is the lower value.';
+COMMENT ON COLUMN treatments.water_l_per_ha IS 'Spray fluid volume in litres per hectare; NULL if POP gives none.';
+COMMENT ON COLUMN treatments.organic IS 'NULL = unknown. Never treat NULL as organic or as non-organic.';
 COMMENT ON COLUMN treatments.repeat_days IS 'Days between repeat applications.';
 COMMENT ON COLUMN treatments.phi_days IS 'Pre-harvest interval: days that must pass between last application and harvest.';
 COMMENT ON COLUMN treatments.stage_min IS 'Earliest crop stage, in days after sowing.';

@@ -37,13 +37,13 @@ SOURCES = {"KAU-POP", "KAU-POP-ML", "IRRI", "IRRI-KB", "IIRR", "CRRI", "CRRI-2",
 
 COLUMNS = {
     "diseases.csv": ["id", "name_en", "name_ml", "pathogen", "plant_part", "pop_ref"],
-    "questions.csv": ["id", "text_key", "image_hint", "separates", "evidence_ref"],
-    "question_options.csv": ["question_id", "option_id", "label_key", "image_hint"],
-    "likelihoods.csv": ["disease_id", "question_id", "option_id", "level", "evidence_ref",
+    "questions.csv": ["id", "text_key", "image_hint_url", "separates", "evidence_ref"],
+    "question_options.csv": ["question_id", "option_id", "label_key", "image_hint_url"],
+    "likelihoods.csv": ["disease_id", "question_id", "option_id", "level", "pop_ref",
                         "evidence_note", "reviewed_by"],
     "treatments.csv": ["id", "disease_id", "type", "application", "product", "rate_per_l",
                        "rate_per_ha", "rate_per_ha_max", "rate_unit", "water_l_per_ha",
-                       "repeat_days", "phi_days", "stage_min_das", "stage_max_das", "organic",
+                       "repeat_days", "phi_days", "stage_min", "stage_max", "organic",
                        "pop_ref", "reviewed_by", "notes"],
     "preventive_measures.csv": ["id", "disease_id", "text_key", "pop_ref"],
 }
@@ -297,8 +297,8 @@ def main():
             err(w, f"({r['question_id']}, {r['option_id']}) is not in question_options.csv")
         if r["level"] not in LEVELS:
             err(w, f"level '{r['level']}' must be one of {sorted(LEVELS)}")
-        if not cite_ok(r["evidence_ref"]):
-            err(w, f"evidence_ref '{r['evidence_ref']}' is not a valid citation")
+        if not cite_ok(r["pop_ref"]):
+            err(w, f"pop_ref '{r['pop_ref']}' is not a valid citation")
         if not r["evidence_note"]:
             err(w, "evidence_note is empty")
         elif len(r["evidence_note"]) > 200:
@@ -344,16 +344,16 @@ def main():
         number(r["water_l_per_ha"], w, "water_l_per_ha", strict=True)
         integer(r["repeat_days"], w, "repeat_days", 1)
         integer(r["phi_days"], w, "phi_days", 0)
-        lo = integer(r["stage_min_das"], w, "stage_min_das")
-        hi = integer(r["stage_max_das"], w, "stage_max_das")
+        lo = integer(r["stage_min"], w, "stage_min")
+        hi = integer(r["stage_max"], w, "stage_max")
         if lo is not None and hi is not None and hi < lo:
-            err(w, "stage_max_das is smaller than stage_min_das")
+            err(w, "stage_max is smaller than stage_min")
         if r["organic"] not in ("", "true", "false"):
             err(w, f"organic '{r['organic']}' must be empty, true or false")
         if not cite_ok(r["pop_ref"]):
             err(w, f"pop_ref '{r['pop_ref']}' is not a valid citation")
         has_dose = has_rate or any(r[c] for c in ("water_l_per_ha", "repeat_days", "phi_days",
-                                                  "stage_min_das", "stage_max_das"))
+                                                  "stage_min", "stage_max"))
         if has_dose and not r["pop_ref"].startswith("KAU-POP"):
             err(w, "a dose, rate, interval or PHI needs a KAU-POP pop_ref")
         if r["reviewed_by"]:

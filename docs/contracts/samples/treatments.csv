@@ -1,4 +1,4 @@
-id,disease_id,type,application,product,rate_per_l,rate_per_ha,rate_per_ha_max,rate_unit,water_l_per_ha,repeat_days,phi_days,stage_min_das,stage_max_das,organic,pop_ref,reviewed_by,notes
+id,disease_id,type,application,product,rate_per_l,rate_per_ha,rate_per_ha_max,rate_unit,water_l_per_ha,repeat_days,phi_days,stage_min,stage_max,organic,pop_ref,reviewed_by,notes
 tr_blast_01,blast,chemical,spray,Isoprothiolane 40 EC,,750,,ml,,,,,,,KAU-POP p.35,,"Systemic fungicide listed for blast in POP Table 11. POP gives no PHI, repeat interval or stage. Registration status NOT VERIFIED."
 tr_blast_02,blast,chemical,spray,Tebuconazole 250 EC,,750,,ml,,,,,,,KAU-POP p.35,,"Systemic fungicide listed for blast and sheath blight in POP Table 11. No PHI, repeat or stage in POP. Registration status NOT VERIFIED."
 tr_blast_03,blast,biological,spray,Pseudomonas fluorescens,10,,,g,,,,,,,KAU-POP p.36,,"Foliar spray one month after transplanting, part of a POP prophylactic programme with seed and soil treatment. Organic status not stated in POP."
