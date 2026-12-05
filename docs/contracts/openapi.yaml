@@ -273,23 +273,71 @@ paths:
               schema: { $ref: '#/components/schemas/Plan' }
               examples:
                 blast:
+                  summary: SAMPLE - not for field use (from plan_sample_blast.json)
                   value:
-                    plan_id: 5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a
-                    case_id: c0a8b7d6-5e4f-4321-9abc-def012345678
-                    plan_schema_version: '0.0-placeholder'
-                    disease_id: blast
-                    summary: { key: plan.blast.summary, params: {} }
-                    treatments:
-                      - type: chemical
-                        product: Tricyclazole 75 WP
-                        organic: false
-                        dose: { amount: 0.6, unit: g, per: litre, total_for_field: { amount: 240, unit: g } }
-                        repeat_days: 10
-                        phi_days: 21
-                        pop_ref: KAU POP (Crops) - Rice - Blast
-                    preventive:
-                      - { key: prev.balanced_nitrogen, params: {} }
-                    next_check_date: '2026-12-11'
+                    {
+                      "plan_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a",
+                      "plan": {
+                        "plan_schema_version": "1",
+                        "case_id": "c0a8b7d6-5e4f-4321-9abc-def012345678",
+                        "disease_id": "blast",
+                        "field": {
+                          "area_ha": 2,
+                          "stage_das": 45,
+                          "days_to_harvest": 70
+                        },
+                        "preference": "chemical",
+                        "steps": [
+                          {
+                            "day_offset": 0,
+                            "action": "spray",
+                            "treatment_id": "tr_blast_01",
+                            "product": "Isoprothiolane 40 EC",
+                            "quantity": 1500,
+                            "unit": "unit.ml",
+                            "water_l": null,
+                            "phi_warning": null,
+                            "pop_ref": "KAU-POP p.35",
+                            "text": {
+                              "key": "plan.step.spray_no_water",
+                              "params": {
+                                "day": 0,
+                                "product": "Isoprothiolane 40 EC",
+                                "qty": 1500,
+                                "unit": "unit.ml"
+                              }
+                            }
+                          },
+                          {
+                            "day_offset": 7,
+                            "action": "check",
+                            "text": {
+                              "key": "plan.recheck.notice",
+                              "params": {
+                                "recheck_date": "2026-12-11",
+                                "day": 7
+                              }
+                            }
+                          }
+                        ],
+                        "preventive": [
+                          {
+                            "key": "plan.prev.blast.solarised_nursery",
+                            "params": {}
+                          },
+                          {
+                            "key": "plan.prev.blast.seed_treatment",
+                            "params": {}
+                          }
+                        ],
+                        "next_check_date": "2026-12-11",
+                        "disclaimer": {
+                          "key": "disclaimer.chemical_safety",
+                          "params": {}
+                        },
+                        "kcc_number": "1800-180-1551"
+                      }
+                    }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
   /health/followup:
@@ -632,49 +680,16 @@ components:
         case_id: { type: string, format: uuid }
         state: { $ref: '#/components/schemas/CaseState' }
         next: { $ref: '#/components/schemas/NextStep' }
-    PlanDose:
-      type: object
-      required: [amount, unit, per]
-      properties:
-        amount: { type: number, minimum: 0 }
-        unit: { type: string, examples: [g] }
-        per: { type: string, enum: [litre, hectare] }
-        total_for_field:
-          type: object
-          description: Dose scaled to this field's area (computed server-side).
-          properties:
-            amount: { type: number }
-            unit: { type: string }
-    PlanTreatment:
-      type: object
-      required: [type, product, organic]
-      properties:
-        type: { type: string, enum: [chemical, biological, cultural] }
-        product: { type: string }
-        organic: { type: boolean }
-        dose: { $ref: '#/components/schemas/PlanDose' }
-        repeat_days: { type: [integer, 'null'] }
-        phi_days: { type: [integer, 'null'], description: Pre-harvest interval in days. }
-        pop_ref: { type: string }
     Plan:
       description: |
-        TODO-B: replace with $ref to plan.schema.json once B's contract is agreed.
-        Placeholder shape only.
+        A's wrapper around member B's treatment plan. `plan` is exactly the JSON
+        defined by plan.schema.json and stored in the `plans.plan` column.
       type: object
-      required: [plan_id, case_id, plan_schema_version, disease_id, summary, treatments, next_check_date]
+      additionalProperties: false
+      required: [plan_id, plan]
       properties:
         plan_id: { type: string, format: uuid }
-        case_id: { type: string, format: uuid }
-        plan_schema_version: { type: string }
-        disease_id: { type: string }
-        summary: { $ref: '#/components/schemas/MessageRef' }
-        treatments:
-          type: array
-          items: { $ref: '#/components/schemas/PlanTreatment' }
-        preventive:
-          type: array
-          items: { $ref: '#/components/schemas/MessageRef' }
-        next_check_date: { type: string, format: date }
+        plan: { $ref: './plan.schema.json' }
     FollowupRequest:
       type: object
       required: [case_id, day, answers]

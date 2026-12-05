@@ -10,6 +10,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - **Images live in MinIO/S3; only object keys (`case_images.storage_key`) are stored in the DB.**
 - Farmer-visible text is always `{key, params}`; D renders Malayalam/English.
 - Photo limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
+- `GET /health/plan/{case_id}` returns `{plan_id, plan}`. `plan` is member B's JSON, unchanged, as defined by `plan.schema.json`.
 
 ## 2. Open for the contracts meeting (my suggestion in bold)
 
@@ -45,7 +46,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 **Member B (knowledge / plan)**
 - `diseases.id` values must equal `training/class_names.json` (C owns that file; it did not exist when I wrote this).
 - Agree level-word normalisation (#7) and that the seed script (B5) validates sum-to-1 per (disease, question).
-- Agree `plan.schema.json`; then replace the `Plan` placeholder (`TODO-B`) in openapi.yaml and set `plans.plan_schema_version`.
+- Agree `plan.schema.json` (openapi.yaml now references it) and set `plans.plan_schema_version` from it.
 - Confirm numeric columns/units for treatments (`rate_unit`, per-L vs per-ha, `phi_days`, stage range).
 - List all message keys (`text_key`, `label_key`, `plan.*`, `prev.*`) for D.
 
