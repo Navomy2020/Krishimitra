@@ -31,7 +31,8 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 4. Extra constraints beyond the brief: `UNIQUE(case_id, day)` on followups; `sha256` must be 64 lowercase hex chars; `case_events` blocks UPDATE by trigger; `updated_at` is maintained by trigger.
 5. FK delete rules: farmer -> fields -> cases -> events/images/plans/followups/escalations are `CASCADE`; `cases.diagnosis -> diseases` is `RESTRICT`; `cases.superseded_by` is `SET NULL`; knowledge children cascade from `diseases`/`symptom_questions`.
 6. `treatments.id` and `preventive_measures.id` are TEXT (knowledge data); `stage_min/max` are INT days after sowing.
-7. `pop_ref` is NOT NULL on `diseases` and `treatments` (as specified) but nullable on `likelihoods` and `preventive_measures` (not specified as required).
+   Changed to fit B's CSVs: `treatments` has `application`, `rate_per_ha_max`, `water_l_per_ha`; `product` may be empty only for `cultural`; `organic` empty means unknown.
+7. `pop_ref` is NOT NULL on `treatments` only. It is nullable on `diseases` (POP does not cover every class), `likelihoods` and `preventive_measures`. `diseases.name_ml` is nullable until translated; `plant_part` may be empty only for `normal`.
 8. API: `Diagnosis.posterior` is a single number (posterior of `disease_id`), not a map. `NextStep` carries a `type` discriminator (`question|diagnosis|retake|escalation`).
 9. API: `/health/symptoms` request is `{field_id, picks:[{question_id, option_id}]}` (my proposal).
 10. API: `/health/followup` sends `answers` as a JSON-encoded multipart part; 409 is returned when the case is not in a state that accepts the call.
