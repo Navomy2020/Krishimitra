@@ -10,6 +10,10 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - **Images live in MinIO/S3; only object keys (`case_images.storage_key`) are stored in the DB.**
 - Farmer-visible text is always `{key, params}`; D renders Malayalam/English.
 - Photo limits: JPEG/PNG, max 5 MB per photo, max 3 photos.
+- Treatment preference and days to harvest are asked just before the plan: `POST /health/plan/{case_id}` stores them on the case (`cases.preference`, `cases.days_to_harvest`) and issues the plan; `GET` returns the issued plan. Severity is not collected for now.
+- Retake: the farmer sends new photos to `/health/diagnose` with the `case_id` of the case in state `RETAKE`. It stays the same case (so the one-open-case rule holds) and the photos are stored with `kind = 'retake'`. No limit on the number of retakes for now.
+- Follow-up `answers` use the field names of the engine's `FollowupInput`. The engine returns status in upper case (`IMPROVING`); the gateway lower-cases it for the API and the database.
+- `GET /health/plan/{case_id}` returns `{plan_id, plan}`. `plan` is member B's JSON, unchanged, as defined by `plan.schema.json`.
 
 ## 2. Open for the contracts meeting (my suggestion in bold)
 
@@ -45,7 +49,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 **Member B (knowledge / plan)**
 - `diseases.id` values must equal `training/class_names.json` (C owns that file; it did not exist when I wrote this).
 - Agree level-word normalisation (#7) and that the seed script (B5) validates sum-to-1 per (disease, question).
-- Agree `plan.schema.json`; then replace the `Plan` placeholder (`TODO-B`) in openapi.yaml and set `plans.plan_schema_version`.
+- Agree `plan.schema.json` (openapi.yaml now references it) and set `plans.plan_schema_version` from it.
 - Confirm numeric columns/units for treatments (`rate_unit`, per-L vs per-ha, `phi_days`, stage range).
 - List all message keys (`text_key`, `label_key`, `plan.*`, `prev.*`) for D.
 
@@ -54,7 +58,7 @@ Status: DRAFT for the contracts meeting. Author: Navya (A, Backend & integrator)
 - Confirm `top3` shape `[{disease_id, prob}]`, and that `engine_state` is an opaque blob the gateway only stores and returns.
 - Confirm the confidence threshold behind `Diagnosis.confirmed`, and when the engine returns Retake / Escalation.
 - Confirm the rice-or-not gate (#4), the weather decision (#2) and the cap of 3 questions.
-- Confirm follow-up answer keys and how the new-leaf photo changes `status`.
+- Confirm how the new-leaf photo changes `status`.
 
 **Member D (app)**
 - Run Prism on `openapi.yaml`; check every screen against the examples (question, diagnosis, retake, escalation, plan, errors).
