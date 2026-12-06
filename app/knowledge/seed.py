@@ -34,7 +34,7 @@ TABLES = {
     "diseases": ("diseases", ["id"],
                  {c: c for c in "id name_en name_ml pathogen plant_part pop_ref".split()}),
     "questions": ("symptom_questions", ["id"],
-                  {c: c for c in "id text_key image_hint_url separates".split()}),
+                  {c: c for c in "id text_key image_hint_url separates evidence_ref".split()}),
     "question_options": ("question_options", ["question_id", "option_id"],
                          {c: c for c in "question_id option_id label_key image_hint_url".split()}),
     "likelihoods": ("likelihoods", ["disease_id", "question_id", "option_id"],

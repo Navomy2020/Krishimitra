@@ -65,10 +65,12 @@ CREATE TABLE symptom_questions (
   text_key       TEXT NOT NULL,
   image_hint_url TEXT,
   separates      TEXT[] NOT NULL DEFAULT '{}',
+  evidence_ref   TEXT,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE  symptom_questions IS 'Clarifying questions the Bayesian engine may ask.';
+COMMENT ON COLUMN symptom_questions.evidence_ref IS 'Citation for the symptom difference the question separates (e.g. KAU-POP p.32-33). Internal only, never shown to farmers. NULL allowed in the DB; check_samples.py requires it in the CSV.';
 COMMENT ON COLUMN symptom_questions.text_key IS 'Message key (e.g. q.lesion_shape), never a sentence. Member D renders it.';
 COMMENT ON COLUMN symptom_questions.separates IS 'diseases.id values this question helps separate. Array, so no FK; seed script validates ids.';
 CREATE INDEX ix_symptom_questions_separates ON symptom_questions USING GIN (separates);
