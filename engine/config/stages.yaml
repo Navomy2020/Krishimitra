@@ -1,0 +1,42 @@
+# C1 context-prior configuration.
+#
+# EVERY NUMBER IN THIS FILE IS A PLACEHOLDER unless it says otherwise.
+# Member B will confirm each value against the KAU Package of Practices (POP).
+# Format: a restricted YAML subset (nested "key: value" maps, "#" comments);
+# see parse_simple_yaml() in engine/context.py.
+
+# Sanity cap: a crop older than this many days after sowing (DAS) is rejected
+# with SowingDateTooOld.
+# TODO: fill from KAU-POP p.__ (longest variety duration + margin). B will confirm.
+max_das: 200
+
+# Floor for any disease with no row in context_prior.csv for the field's
+# stage and season, so no disease gets probability 0.  Engine setting, not agronomy.
+weight_floor: 0.001
+
+# Variety -> duration group.  Unknown or missing variety uses the default.
+# TODO: B to supply variety names per group (short / medium / long) from KAU-POP p.__.
+default_duration_group: medium
+variety_duration_group: {}
+
+# Upper bound (inclusive) in DAS of the first three stages, per duration group.
+# A crop with DAS <= seedling is "seedling"; DAS <= vegetative is "vegetative";
+# DAS <= reproductive is "reproductive"; anything later is "ripening".
+# This is the same rule as growth_stage() in docs/contracts/engine_interface.py.
+#
+# PLACEHOLDER: all three groups carry the contract's default
+# stage_bounds_days (20, 55, 90).  These are NOT real per-group values.
+# TODO: fill from KAU-POP p.__ (growth stages by variety duration). B will confirm.
+stage_upper_bounds_das:
+  short:
+    seedling: 20
+    vegetative: 55
+    reproductive: 90
+  medium:
+    seedling: 20
+    vegetative: 55
+    reproductive: 90
+  long:
+    seedling: 20
+    vegetative: 55
+    reproductive: 90
