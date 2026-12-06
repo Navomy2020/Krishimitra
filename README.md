@@ -55,6 +55,18 @@ curl http://127.0.0.1:8000/healthz
 - **Port 5432 already in use** (for example by a local PostgreSQL): in `.env`, change the port to 5433 in both `POSTGRES_PORT` and `DATABASE_URL` before `docker compose up -d`.
 - **Password errors after editing `.env`:** the database keeps the password it was first created with. `docker compose down -v` deletes the database so the next start uses the new one.
 
+## Run the mock API (no backend needed)
+
+For client work, and for anyone who wants to call the API before `backend/` is finished. Needs Node 18 or newer.
+
+```bash
+cd client
+npm install        # first time only
+npm run mock       # http://localhost:4010
+```
+
+Then `curl http://localhost:4010/healthz` should answer `{"status":"ok","mock":true}`. It follows `docs/contracts/openapi.yaml`, keeps state per `case_id` (q1, q2, diagnosis, plan) and accepts real photo uploads. Unhappy paths and the demo script are in `client/README.md`. `POST /__mock/reset` forgets all cases.
+
 ## Run tests
 
 With the database running:
