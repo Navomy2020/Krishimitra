@@ -1,1 +1,4 @@
 id,name_en,name_ml,pathogen,plant_part,pop_ref
+blast,Rice Blast,,Pyricularia grisea,leaf,KAU-POP p.32
+bacterial_leaf_blight,Bacterial Leaf Blight,,Xanthomonas oryzae pv. oryzae,leaf,KAU-POP p.33-34
+brown_spot,Brown Spot,,Helminthosporium oryzae,leaf,KAU-POP p.33
