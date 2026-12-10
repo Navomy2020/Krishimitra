@@ -1,0 +1,30 @@
+{
+  "_generated_by": "engine/scripts/make_train_prior.py - do not edit by hand",
+  "source": "training/splits.csv",
+  "split": "train",
+  "n_images": 7035,
+  "counts": {
+    "bacterial_leaf_blight": 326,
+    "bacterial_leaf_streak": 244,
+    "bacterial_panicle_blight": 234,
+    "blast": 1168,
+    "brown_spot": 650,
+    "dead_heart": 989,
+    "downy_mildew": 406,
+    "hispa": 1067,
+    "normal": 1209,
+    "tungro": 742
+  },
+  "prior": {
+    "bacterial_leaf_blight": 0.04633972992181947,
+    "bacterial_leaf_streak": 0.03468372423596304,
+    "bacterial_panicle_blight": 0.03326226012793177,
+    "blast": 0.1660270078180526,
+    "brown_spot": 0.0923951670220327,
+    "dead_heart": 0.14058280028429282,
+    "downy_mildew": 0.05771144278606965,
+    "hispa": 0.15167022032693675,
+    "normal": 0.1718550106609808,
+    "tungro": 0.1054726368159204
+  }
+}

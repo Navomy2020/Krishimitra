@@ -1,0 +1,11 @@
+# C2 initial-posterior settings that are NOT in the contract's EngineConfig.
+#
+# prob_floor and ood_max_prob come from EngineConfig (docs/contracts/engine_interface.py);
+# they are deliberately not repeated here.
+# Format: the YAML subset read by parse_simple_yaml() in engine/context.py
+# (true / false are handled by engine/posterior.py).
+
+# Divide p_cnn by P_train (engine/config/train_prior.json) before multiplying by
+# the context prior.  ENGINE.md section 3.2 default: option (a), keep the term.
+# Still a DECISION TO CONFIRM (ENGINE.md section 12, item 1); C4 compares on/off.
+use_train_prior_correction: true
