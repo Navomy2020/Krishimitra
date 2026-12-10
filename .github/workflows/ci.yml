@@ -42,8 +42,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
 
-      - name: Apply database schema
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/contracts/schema.sql
+      - name: Apply database migrations
+        run: alembic -c backend/alembic.ini upgrade head
+
+      - name: Schema drift check (migrations vs docs/contracts/schema.sql)
+        run: bash scripts/schema_diff.sh
 
       - name: Lint
         run: ruff check backend
