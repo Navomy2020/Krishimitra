@@ -51,7 +51,7 @@ curl http://127.0.0.1:8000/healthz
 ```
 
 - Copy `.env` only the first time; copying again overwrites your changes.
-- **`db_init` erases the dev database** and recreates it from `docs/contracts/schema.sql`.
+- **`db_init` erases the dev database** and recreates it with `alembic upgrade head`. `bash scripts/schema_diff.sh` checks that the migrations still match `docs/contracts/schema.sql`.
 - **Port 5432 already in use** (for example by a local PostgreSQL): in `.env`, change the port to 5433 in both `POSTGRES_PORT` and `DATABASE_URL` before `docker compose up -d`.
 - **Password errors after editing `.env`:** the database keeps the password it was first created with. `docker compose down -v` deletes the database so the next start uses the new one.
 

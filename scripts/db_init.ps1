@@ -1,4 +1,4 @@
-# DEV ONLY: drops the database, recreates it and applies docs/contracts/schema.sql.
+# DEV ONLY: drops the database, recreates it and runs "alembic upgrade head".
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
@@ -15,6 +15,10 @@ if (-not $appEnv) {
 if ($appEnv -ne 'dev') { throw "Refusing: APP_ENV is '$appEnv', not 'dev'." }
 
 Invoke-Compose up -d --wait db
-Invoke-Compose cp docs/contracts/schema.sql db:/tmp/schema.sql
-Invoke-Compose exec -T db sh -ec 'dropdb --if-exists --force -U $POSTGRES_USER $POSTGRES_DB; createdb -U $POSTGRES_USER $POSTGRES_DB; psql -v ON_ERROR_STOP=1 -q -U $POSTGRES_USER -d $POSTGRES_DB -f /tmp/schema.sql'
-Write-Host 'Database recreated and schema applied.'
+Invoke-Compose exec -T db sh -ec 'dropdb --if-exists --force -U $POSTGRES_USER $POSTGRES_DB; createdb -U $POSTGRES_USER $POSTGRES_DB'
+
+$python = '.venv\Scripts\python.exe'
+if (-not (Test-Path $python)) { throw 'No .venv found. See One-time setup in README.md.' }
+& $python -m alembic -c backend\alembic.ini upgrade head
+if ($LASTEXITCODE -ne 0) { throw "alembic upgrade failed (exit code $LASTEXITCODE)" }
+Write-Host 'Database recreated and migrated to the latest version.'
