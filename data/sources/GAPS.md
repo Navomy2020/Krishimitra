@@ -54,7 +54,7 @@ None recorded yet (only one source has been read).
 ## G. Added during the Day-0 sample CSVs (2026-12-04)
 | # | Gap | Label |
 |---|---|---|
-| G1 | No brown_spot preventive or cultural measure found in POP 2016, so `preventive_measures.csv` has no brown_spot row. | NOT FOUND |
+| G1 | brown_spot prevention: the POP p.36 preventive P. fluorescens programme names brown spot, so a seed-treatment row (`pv_brown_spot_01`) was added in B2. No other brown_spot preventive or cultural measure was found. | RESOLVED IN PART |
 | G2 | Seed-treatment rates (Carbendazim, P. fluorescens, per kg of seed) are in POP but there is no column for them. Not entered. The proposed `application` column does allow the soil rate (P. fluorescens 2.5 kg/ha) to be stored. | SCHEMA CONFIRMATION REQUIRED |
 | G3 | Rate ranges (Hexaconazole 800-1000 ml/ha, POP p.35) are stored using the proposed `rate_per_ha_max` column. If the team rejects the column, the row must be removed. | SCHEMA CONFIRMATION REQUIRED |
 | G4 | POP does not say whether P. fluorescens is "organic". `organic` left empty in `tr_blast_03`. | EXPERT REVIEW REQUIRED |
@@ -62,3 +62,16 @@ None recorded yet (only one source has been read).
 | G6 | Likelihood levels in `likelihoods.csv` (16 rows) are Member B's reading of POP wording. Question `q_spot_centre` is a weak discriminator, since both diseases can show a grey centre. | EXPERT REVIEW REQUIRED |
 | G7 | No PHI, repeat interval or crop-stage limit in POP for any sample fungicide, so those cells are empty. Registration status of all five sample products NOT VERIFIED. | NOT FOUND / NOT VERIFIED |
 | G8 | Option `spindle` replaces Navomy's placeholder `diamond`. | NEEDS TEAM CONFIRMATION |
+
+## G (continued). Added during B2 data entry (2026-12-08)
+| # | Gap | Label |
+|---|---|---|
+| G9 | blast, brown_spot: POP doses conflict. Tebuconazole 250 EC is 750 ml/ha on p.35 and 300 ml/ha on p.364; Trifloxystrobin 25% + Tebuconazole 50% is 200 g/ha on p.35 and 250 g/ha on p.364. Doses not entered. | EXPERT REVIEW REQUIRED |
+| G10 | brown_spot: Hexaconazole 5 EC (800-1000 ml on p.35, 500-1000 ml on p.363) and Mancozeb 75 WP (2 kg on p.35, 1500-2000 on p.362) differ. Table 11 (p.35) used, as it is rice-specific. | EXPERT REVIEW REQUIRED |
+| G11 | blast: Carbendazim 50 WP spray lists blast on p.363, but Table 11 (p.35) does not. Not entered. | EXPERT REVIEW REQUIRED |
+| G12 | bacterial_leaf_blight: Streptocycline has an unclear unit on p.35, 100-150 ppm on p.364 and 250 ppm on p.393. Not entered; adds to B13. | EXPERT REVIEW REQUIRED |
+| G13 | bacterial_leaf_blight: copper hydroxide (2 g/l, ad hoc) and Streptocycline 250 ppm come only from the SRI annexure on p.393 (headed "Rice and Pulses"; BLB is item 2, after SRI). Table 11 does not list copper hydroxide for BLB, and prints a different Streptocycline dose (G12). Neither entered. | EXPERT REVIEW REQUIRED |
+| G14 | bacterial_leaf_blight: P. fluorescens spray is 10 g/l on p.36 but 2% mixed with 2% cowdung extract in the p.393 annexure ("in organic management"). P.36 used; `organic` left empty for cowdung extract and P. fluorescens. | EXPERT REVIEW REQUIRED |
+| G15 | bacterial_leaf_blight: bleaching powder 5 kg/ha in irrigation water (p.34). `application` has no irrigation-water value, so the dose is not stored. | SCHEMA CONFIRMATION REQUIRED |
+| G16 | All: p.334 says not to use chemicals along with biocontrol agents. No column for this; the plan generator must not combine them. | SCHEMA CONFIRMATION REQUIRED |
+| G17 | All: the Appendix 10 column header (p.358) assumes 500 l water per ha. Not per product, so `water_l_per_ha` left empty. Adds to B10. | EXPERT REVIEW REQUIRED |

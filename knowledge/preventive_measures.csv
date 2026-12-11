@@ -1,1 +1,6 @@
 id,disease_id,text_key,pop_ref
+pv_blast_01,blast,plan.prev.blast.solarised_nursery,KAU-POP p.15
+pv_blast_02,blast,plan.prev.blast.seed_treatment,KAU-POP p.14
+pv_bacterial_leaf_blight_01,bacterial_leaf_blight,plan.prev.bacterial_leaf_blight.bleaching_powder,KAU-POP p.34
+pv_bacterial_leaf_blight_02,bacterial_leaf_blight,plan.prev.bacterial_leaf_blight.seed_treatment,KAU-POP p.36
+pv_brown_spot_01,brown_spot,plan.prev.brown_spot.seed_treatment,KAU-POP p.36

@@ -1259,6 +1259,15 @@ dx.brown_spot:
   voice_ok: true
   notes: "Disease name for class brown_spot; source KAU-POP p.33"
 
+dx.bacterial_leaf_blight:
+  owner: B
+  en: "Bacterial Leaf Blight"
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Disease name for class bacterial_leaf_blight; source KAU-POP p.33-34"
+
 # ==============================================================================
 # SYMPTOM QUESTIONS AND OPTIONS (Owner: B)
 # ==============================================================================
@@ -1382,6 +1391,33 @@ plan.prev.blast.seed_treatment:
   params: {}
   voice_ok: true
   notes: "Preventive measure pv_blast_02; KAU-POP p.14; the dose is not stated here"
+
+plan.prev.bacterial_leaf_blight.bleaching_powder:
+  owner: B
+  en: "Bleaching powder in the irrigation water can help stop the disease spreading, mainly when young plants are wilting. Ask your agriculture officer how much to use."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_bacterial_leaf_blight_01; KAU-POP p.34; the dose is not stated here"
+
+plan.prev.bacterial_leaf_blight.seed_treatment:
+  owner: B
+  en: "Before sowing, treat the seed with Pseudomonas fluorescens, as advised in the Package of Practices."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_bacterial_leaf_blight_02; KAU-POP p.36; never translate the product name; the dose is not stated here"
+
+plan.prev.brown_spot.seed_treatment:
+  owner: B
+  en: "Before sowing, treat the seed with Pseudomonas fluorescens, as advised in the Package of Practices."
+  ml: ""
+  ml_status: empty
+  params: {}
+  voice_ok: true
+  notes: "Preventive measure pv_brown_spot_01; KAU-POP p.36; never translate the product name; the dose is not stated here"
 
 # ==============================================================================
 # SPRAY STEP WITHOUT WATER VOLUME (Owner: B) - PROPOSAL for Member D
