@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Krishimitra Market & Scheme Advisory Agent",
+    "output": "market-agent-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    { "id": "farmer", "type": "external", "label": "Farmer request", "sublabel": "crop, qty, harvest, storage", "pos": [40, 180], "size": [130, 60] },
+    { "id": "ctx", "type": "backend", "label": "Context loader", "sublabel": "step 0", "pos": [240, 180], "size": [130, 60] },
+    { "id": "rules", "type": "security", "label": "Rules engine", "sublabel": "eligibility, deadlines", "pos": [440, 180], "size": [130, 60], "tag": "deterministic" },
+    { "id": "calc", "type": "backend", "label": "Options calculator", "sublabel": "A sell / B mill / C hold", "pos": [640, 180], "size": [130, 60], "tag": "scenarios" },
+    { "id": "gate", "type": "security", "label": "Confidence gate", "sublabel": "stale or missing data", "pos": [840, 180], "size": [130, 60] },
+    { "id": "coord", "type": "backend", "label": "Coordinator", "sublabel": "merges both agents", "pos": [1040, 180], "size": [130, 60] },
+
+    { "id": "alerts", "type": "messagebus", "label": "Deadline alerts", "sublabel": "phase 2", "pos": [440, 40], "size": [130, 60] },
+
+    { "id": "crop", "type": "external", "label": "Crop health agent", "sublabel": "shares field data", "pos": [40, 320], "size": [130, 60] },
+    { "id": "profile", "type": "database", "label": "Farmer profile", "sublabel": "location, area, crop", "pos": [240, 320], "size": [130, 60] },
+    { "id": "db", "type": "database", "label": "Data cache / DB", "sublabel": "source + date + age", "pos": [540, 320], "size": [130, 60] },
+    { "id": "fallback", "type": "external", "label": "Krishi Bhavan / Supplyco", "sublabel": "Kisan Call Centre", "pos": [840, 320], "size": [160, 60] },
+    { "id": "templates", "type": "backend", "label": "Malayalam templates", "sublabel": "numbers filled by code", "pos": [1040, 320], "size": [130, 60] },
+    { "id": "screen", "type": "frontend", "label": "Unified screen", "sublabel": "Malayalam output", "pos": [1040, 460], "size": [130, 60] },
+
+    { "id": "ingest", "type": "backend", "label": "Nightly ingestion", "sublabel": "validate, then store", "pos": [540, 460], "size": [130, 60] },
+    { "id": "agmarknet", "type": "external", "label": "Agmarknet / data.gov.in", "sublabel": "mandi prices", "pos": [280, 460], "size": [150, 60] },
+    { "id": "curated", "type": "external", "label": "Curated tables", "sublabel": "MSP, incentive, calendar", "pos": [780, 460], "size": [130, 60], "tag": "manual" }
+  ],
+  "connections": [
+    { "id": "c-farmer-ctx", "from": "farmer", "to": "ctx" },
+    { "id": "c-ctx-rules", "from": "ctx", "to": "rules" },
+    { "id": "c-rules-calc", "from": "rules", "to": "calc" },
+    { "id": "c-calc-gate", "from": "calc", "to": "gate" },
+    { "id": "c-gate-coord", "from": "gate", "to": "coord" },
+    { "id": "c-profile-ctx", "from": "profile", "to": "ctx", "label": "profile" },
+    { "id": "c-crop-profile", "from": "crop", "to": "profile", "label": "shared" },
+    { "id": "c-db-rules", "from": "db", "to": "rules", "label": "MSP, windows" },
+    { "id": "c-db-calc", "from": "db", "to": "calc", "label": "prices" },
+    { "id": "c-rules-alerts", "from": "rules", "to": "alerts", "label": "deadlines" },
+    { "id": "c-alerts-coord", "from": "alerts", "to": "coord", "label": "push alert", "variant": "dashed" },
+    { "id": "c-gate-fallback", "from": "gate", "to": "fallback", "label": "unsure", "variant": "security" },
+    { "id": "c-coord-templates", "from": "coord", "to": "templates", "label": "numbers verbatim" },
+    { "id": "c-templates-screen", "from": "templates", "to": "screen", "variant": "emphasis" },
+    { "id": "c-agm-ingest", "from": "agmarknet", "to": "ingest", "label": "nightly pull", "variant": "dashed" },
+    { "id": "c-cur-ingest", "from": "curated", "to": "ingest", "label": "verified load" },
+    { "id": "c-ingest-db", "from": "ingest", "to": "db", "label": "write" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Serving path", "items": ["Request path reads only the cache, never a live government API", "Rules, calculator and gate are deterministic code; no ML forecasting", "Hold option shows price scenarios (+5% / flat / -5%) net of storage, shrinkage, interest"] },
+    { "dot": "cyan", "title": "Data layer", "items": ["Every figure carries source, date and age", "Scheme calendar is curated and versioned with a last-verified date", "Agmarknet pulls are delayed and thin for Kerala paddy"] },
+    { "dot": "rose", "title": "Safety", "items": ["Stale or missing data gives no hard advice; the farmer is referred to Krishi Bhavan, Supplyco or the Kisan Call Centre", "LLM only at the edges; Malayalam text comes from pre-verified templates"] }
+  ]
+}
